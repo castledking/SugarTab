@@ -79,16 +79,20 @@ def client(version, loader, out):
         for library in profile["libraries"]:
             if library["name"].startswith("net.minecraftforge:forge:"):
                 libraries[key(library["name"])] = own
-            elif library.get("clientreq", True):
+            # The 1.7.2 installer repeats the vanilla native classifiers already extracted above.
+            elif library.get("clientreq", True) and allowed(library) and "natives" not in library:
                 artifact = library.get("downloads", {}).get("artifact")
                 libraries[key(library["name"])] = get(artifact["url"], artifact["sha1"]) if artifact else forge_library(library)
         main, arguments = profile["mainClass"], profile["minecraftArguments"]
     else:
-        base = f"https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{version}/{LOADER}/profile/json" if loader == "ornithe" else f"https://meta.legacyfabric.net/v2/versions/loader/{version}/{LOADER}/profile/json"
+        # Mojang calls the initial release 1.0, Ornithe publishes its mappings as 1.0.0.
+        ornithe = TARGETS[version]["feather"].split("+")[0]
+        base = f"https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{ornithe}/{LOADER}/profile/json" if loader == "ornithe" else f"https://meta.legacyfabric.net/v2/versions/loader/{version}/{LOADER}/profile/json"
         if loader == "babric":
             base = f"https://meta.babric.glass-launcher.net/v2/versions/loader/{version}/{LOADER}/profile/json"
         profile = read(base)
-        if version.startswith("b"):
+        if version.startswith("b") or game["assets"] == "pre-1.6":
+            # The obsolete LaunchWrapper came with its own ASM. Knot brings both already.
             for name in ("org.ow2.asm:asm-all", "net.minecraft:launchwrapper"):
                 libraries.pop(name, None)
             arguments = "--username ${auth_player_name} --session ${auth_session} --gameDir ${game_directory} --assetsDir ${game_assets}"
@@ -121,7 +125,9 @@ def forge_library(library):
 
 
 def vanilla_server(version):
-    server = read(TARGETS[version]["json"])["downloads"]["server"]
+    server = read(TARGETS[version]["json"])["downloads"].get("server")
+    if not server:
+        raise SystemExit("No vanilla server in the game manifest. Pass a server jar with --server or use --boot-only.")
     return get(server["url"], server["sha1"])
 
 

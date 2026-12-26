@@ -4,9 +4,11 @@ import codes.castled.sugartab.Config;
 import codes.castled.sugartab.Game;
 import codes.castled.sugartab.SugarTab;
 import codes.castled.sugartab.protocol.Protocol;
+import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.util.ReferenceCountUtil;
 import java.util.Collection;
 import java.util.Collections;
 import net.minecraft.client.Minecraft;
@@ -27,7 +29,7 @@ public class SugarTabClient implements Game {
     private Object world;
 
     protected SugarTabClient(String loader) {
-        this.mod = new SugarTab(Config.load(this.minecraft.gameDir.toPath().resolve("config").resolve("sugartab.properties")), this, Version.GAME + " " + loader);
+        this.mod = new SugarTab(Config.load(this.minecraft.gameDir.toPath().resolve("config").resolve("sugartab.properties")), this, MinecraftVersion.GAME + " " + loader);
         instance = this;
     }
 
@@ -84,12 +86,15 @@ public class SugarTabClient implements Game {
                 if (packet instanceof CustomPayloadS2CPacket && Protocol.CHANNEL.equals(((CustomPayloadS2CPacket) packet).getChannel())) {
                     ClientPlayNetworkHandler active = SugarTabClient.this.server;
                     CustomPayloadS2CPacket payload = (CustomPayloadS2CPacket) packet;
+                    // 1.7 stores byte arrays. Later clients hand us a reference-counted buffer.
+                    Object data = payload.getData();
                     try {
-                        if (active != null && active.connection.channel == channel && payload.getData().readableBytes() <= 30_000) {
+                        if (active != null && active.connection.channel == channel && data != null
+                                && (data instanceof byte[] ? ((byte[]) data).length : ((ByteBuf) data).readableBytes()) <= 30_000) {
                             mod.received(Version.bytes(payload));
                         }
                     } finally {
-                        payload.getData().release();
+                        ReferenceCountUtil.release(data);
                     }
                 } else {
                     super.channelRead(context, packet);

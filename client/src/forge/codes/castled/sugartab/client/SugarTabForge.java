@@ -4,6 +4,7 @@ import codes.castled.sugartab.SugarTab;
 import java.util.Collection;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -19,7 +20,8 @@ public final class SugarTabForge {
                 return ClientCommandHandler.instance.getCommands().keySet();
             }
         };
-        MinecraftForge.EVENT_BUS.register(this);
+        // 1.8 fires ticks on a separate FML bus. Later versions return the shared Forge bus here.
+        FMLCommonHandler.instance().bus().register(this);
         MinecraftForge.EVENT_BUS.register(new ScreenEvents());
     }
 

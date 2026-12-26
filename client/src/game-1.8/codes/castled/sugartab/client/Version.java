@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
@@ -17,26 +16,27 @@ import net.minecraft.world.HitResult;
 
 /** What is different between the versions of the game. */
 final class Version {
-    static final String GAME = "1.8.9";
-
     private Version() {
     }
 
     static Collection<String> players(ClientPlayNetworkHandler server) {
         List<String> names = new ArrayList<String>();
-        for (PlayerInfo player : server.getOnlinePlayers()) {
-            names.add(player.getProfile().getName());
+        // The first two 1.8 releases have no generic signatures.
+        for (Object entry : server.getOnlinePlayers()) {
+            names.add(((PlayerInfo) entry).getProfile().getName());
         }
         return names;
     }
 
-    static Packet<?> request(Minecraft minecraft, String text) {
+    static CommandSuggestionsC2SPacket request(Minecraft minecraft, String text) {
         HitResult target = minecraft.crosshairTarget;
-        BlockPos block = target != null && target.type == HitResult.Type.BLOCK ? target.getPos() : null;
+        // Feather exposes a top-level HitResult__Type in 1.8 and 1.8.1. The enum names are the same.
+        Enum<?> kind = target == null ? null : target.type;
+        BlockPos block = kind != null && "BLOCK".equals(kind.name()) ? target.getPos() : null;
         return new CommandSuggestionsC2SPacket(text, block);
     }
 
-    static Packet<?> payload(String channel, byte[] message) {
+    static CustomPayloadC2SPacket payload(String channel, byte[] message) {
         return new CustomPayloadC2SPacket(channel, new PacketByteBuf(Unpooled.wrappedBuffer(message)));
     }
 

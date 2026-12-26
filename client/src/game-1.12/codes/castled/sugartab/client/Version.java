@@ -17,8 +17,6 @@ import net.minecraft.world.HitResult;
 
 /** What is different between the versions of the game. */
 final class Version {
-    static final String GAME = "1.12.2";
-
     private Version() {
     }
 

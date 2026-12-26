@@ -3,15 +3,13 @@ package codes.castled.sugartab.client;
 import codes.castled.sugartab.Config;
 import codes.castled.sugartab.Game;
 import codes.castled.sugartab.SugarTab;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.game.ChatScreen;
-import net.minecraft.entity.mob.player.PlayerEntity;
 
-/** The original Beta protocol has no completion, custom payload or global player list. */
+/** Before 1.3 the client can suggest names and its own history, but cannot request completions. */
 public final class SugarTabClient implements Game {
     private static SugarTabClient instance;
     private final Minecraft game;
@@ -23,7 +21,18 @@ public final class SugarTabClient implements Game {
 
     private boolean subscribed;
 
-    static void syncing(boolean subscribe) {
+    static SugarTab mod() {
+        return instance.mod;
+    }
+
+    static boolean sent(String command) {
+        if (command.equals("/stsync 1") || command.equals("/stsync 2")) {
+            syncing(command.equals("/stsync 2"));
+        }
+        return mod().sent(command, now());
+    }
+
+    private static void syncing(boolean subscribe) {
         if (instance.mod.config.enabled && instance.mod.config.enhanced) {
             instance.discovered.clear();
             instance.pending.clear();
@@ -56,7 +65,7 @@ public final class SugarTabClient implements Game {
 
     private SugarTabClient(Minecraft game, String loader) {
         this.game = game;
-        this.mod = new SugarTab(Config.load(game.gameDir.toPath().resolve("config/sugartab.properties")), this, "beta " + loader);
+        this.mod = new SugarTab(Config.load(game.gameDir.toPath().resolve("config/sugartab.properties")), this, MinecraftVersion.GAME + " " + loader);
     }
 
     public static void tick(String loader) {
@@ -89,22 +98,12 @@ public final class SugarTabClient implements Game {
 
     public static Screen replace(Screen screen) {
         if (instance != null && screen != null && screen.getClass() == ChatScreen.class) {
-            return new CompletingChatScreen(instance.mod);
+            return new CompletingChatScreen((ChatScreen) screen);
         }
         return screen;
     }
 
-    @Override
-    public Collection<String> players() {
-        Collection<String> names = new ArrayList<String>();
-        if (this.game.world != null) {
-            for (Object player : this.game.world.players) {
-                if (player instanceof PlayerEntity) names.add(((PlayerEntity) player).name);
-            }
-        }
-        return names;
-    }
-
+    @Override public Collection<String> players() { return Players.names(this.game); }
     @Override public Collection<String> clientCommands() { return this.discovered; }
     @Override public boolean canAskNatively() { return false; }
     @Override public boolean askNatively(String text) { return false; }

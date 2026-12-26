@@ -3,7 +3,6 @@ package codes.castled.sugartab.client;
 import codes.castled.sugartab.Chat;
 import codes.castled.sugartab.ChatField;
 import codes.castled.sugartab.Surface;
-import codes.castled.sugartab.SugarTab;
 import org.lwjgl.input.Keyboard;
 import net.minecraft.client.gui.screen.game.ChatScreen;
 import org.lwjgl.input.Mouse;
@@ -12,17 +11,15 @@ import org.lwjgl.input.Mouse;
 final class CompletingChatScreen extends ChatScreen implements ChatField, Surface {
     private Chat chat;
 
-    private final SugarTab mod;
-
-    CompletingChatScreen(SugarTab mod) {
-        this.mod = mod;
+    CompletingChatScreen(ChatScreen original) {
+        this.lastChatMessage = original.lastChatMessage;
     }
 
     @Override
     public void init() {
         super.init();
         if (this.chat == null) {
-            this.chat = this.mod.open(this);
+            this.chat = SugarTabClient.mod().open(this);
         }
     }
 
@@ -30,19 +27,13 @@ final class CompletingChatScreen extends ChatScreen implements ChatField, Surfac
     public void removed() {
         super.removed();
         if (this.chat != null) {
-            this.mod.closed(this.chat);
+            SugarTabClient.mod().closed(this.chat);
         }
     }
 
     @Override
     public void keyPressed(char letter, int key) {
-        if (key == Keyboard.KEY_RETURN) {
-            String command = this.lastChatMessage.trim();
-            if (command.equals("/stsync 1") || command.equals("/stsync 2")) {
-                SugarTabClient.syncing(command.equals("/stsync 2"));
-            }
-        }
-        if (key == Keyboard.KEY_RETURN && this.mod.sent(this.lastChatMessage.trim(), SugarTabClient.now())) {
+        if (key == Keyboard.KEY_RETURN && SugarTabClient.sent(this.lastChatMessage.trim())) {
             this.minecraft.openScreen(null);
             return;
         }

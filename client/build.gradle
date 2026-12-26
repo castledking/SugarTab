@@ -48,9 +48,14 @@ targets.each { String version, Map target ->
         it.addToLock = addToLock
         output = layout.buildDirectory.dir("games/$version")
     }
+    def versionSource = tasks.register("version_$version", GenerateMinecraftVersion) {
+        minecraft = version
+        output = layout.buildDirectory.file("generated/$version/MinecraftVersion.java")
+    }
     def compile = { String name, List<String> layers, Object more ->
         tasks.register("compile_${version}_$name", JavaCompile) {
             source = files(layers.collect { "src/$it" }).asFileTree.matching { include '**/*.java' }
+            source(versionSource.flatMap { it.output })
             classpath = files(game.map { it.output.file('open.jar') }, fileTree(game.flatMap { it.output.dir('libraries') }), configurations.core, more)
             destinationDirectory = layout.buildDirectory.dir("classes/$version/$name")
             sourceCompatibility = targetCompatibility = '8'
@@ -91,8 +96,27 @@ targets.each { String version, Map target ->
             cache = cacheFolder
             lock = lockFile
             it.addToLock = addToLock
-            output = rootProject.layout.buildDirectory.file("mods/sugartab-$modVersion-$version-${loader}.jar")
+            // Compile-only targets still exercise the remapper, but must stay out of CI downloads.
+            def destination = options.compileOnly ? 'compile-only' : 'mods'
+            output = rootProject.layout.buildDirectory.file("$destination/sugartab-$modVersion-$version-${loader}.jar")
         }
         mods.configure { dependsOn mod }
+    }
+}
+
+
+// Used in the SugarTab handshake. A shared source layer can cover multiple game releases.
+abstract class GenerateMinecraftVersion extends DefaultTask {
+    @Input abstract Property<String> getMinecraft()
+    @OutputFile abstract RegularFileProperty getOutput()
+
+    @TaskAction
+    void generate() {
+        output.get().asFile.setText("""package codes.castled.sugartab.client;
+
+final class MinecraftVersion {
+    static final String GAME = "${minecraft.get()}";
+}
+""", 'UTF-8')
     }
 }

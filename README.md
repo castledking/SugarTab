@@ -8,10 +8,12 @@ SugarTab brings a live command dropdown to older Minecraft clients. Type a slash
 
 | Minecraft | Client builds | Where the suggestions come from |
 | --- | --- | --- |
-| 1.8.9 and 1.12.2 | Forge, Ornithe, Legacy Fabric | Native Tab responses on ordinary servers. A compatible Sugarcane server adds a command tree, argument types, tooltips and parse errors. |
+| 1.7.2–1.12.2 | Ornithe, selected Legacy Fabric and Forge builds | Server Tab responses and optional enhanced suggestions. |
+| 1.3.1–1.6.4 | Ornithe, Legacy Fabric | Server Tab responses and optional enhanced suggestions. |
+| Beta 1.8–1.2.5 | Ornithe | Local commands, command history and names from the player list. |
 | Beta 1.7.3 | Babric, Ornithe | Nearby players and commands you typed. The optional [Beta companion](beta-server) can share plugin command names. |
 
-See [tested configurations and limitations](docs/compatibility.md) before choosing a build. Other versions, Quilt and launcher integration are still planned.
+See [exact versions, test results and limitations](docs/compatibility.md) before choosing a build. On PaperSpigot 1.7.10 with GriefPrevention3D, type `/claim ` to browse the server’s suggestions or `/claim k` and Tab to complete `/claim kit`. Install SugarTab on the client. It leaves ordinary chat and submitted command output unchanged.
 
 ## Controls
 

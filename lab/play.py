@@ -4,7 +4,7 @@
     python3 lab/play.py <eula.txt> <new folder> <version> <loader> [--server vanilla]
 
 Everything runs in a sandbox without a network. The folder has the pictures and logs afterwards. The last line is PASS, or
-FAIL and what was wrong. result.json says how far it came: booted, connected or works.
+FAIL and what was wrong. result.json distinguishes booted, connected, fixture and works.
 """
 import argparse
 import json
@@ -66,7 +66,7 @@ class Client(Child):
                   "auth_access_token": "0", "user_properties": "{}", "user_type": "legacy", "version_type": "release", "auth_session": "0", "game_assets": self.folder / "assets"}
         arguments = [re.sub(r"\$\{(\w+)\}", lambda found: str(values[found[1]]), part) for part in plan["arguments"].split()]
         super().__init__(name, ["/java8/bin/java", "-Xmx1200M", f"-Djava.library.path={plan['natives']}", f"-Dsugartab.debug={self.state_file}", *plan["jvm"], "-cp", os.pathsep.join(plan["classpath"]), plan["main"],
-                                *arguments, "--width", "854", "--height", "480", "--server", "127.0.0.1", "--port", str(port)], self.folder,
+                                *arguments, "--width", "854", "--height", "480", *(["--server", "127.0.0.1", "--port", str(port)] if port else [])], self.folder,
                          {"DISPLAY": ":9", "LIBGL_ALWAYS_SOFTWARE": "1", "ALSOFT_DRIVERS": "null", "LP_NUM_THREADS": "4"})
 
     def state(self):
@@ -138,20 +138,22 @@ class Client(Child):
             self.type(text)
 
 
-def play(client, server, say, steps):
+def play(client, server, say, steps, classic=None):
     """What a player does with it. say has the lines that the server writes."""
     def step(name):
         steps.append(name)
         print(f"{time.monotonic() - begun:4.0f} s {name}", flush=True)
 
-    client.chat("/gam")
-    state = client.expect("The list has the commands of the server", lambda s: s["open"] == "true" and s["list"][:2] == ["gamemode", "gamerule"] and s["server"] == "true")
+    # Vanilla 1.3 has /give and /gamemode, but /gamerule arrived in 1.4.
+    prefix, other = ("/g", "give") if classic and classic.startswith("1.3.") else ("/gam", "gamerule")
+    client.chat(prefix)
+    state = client.expect("The list has the commands of the server", lambda s: s["open"] == "true" and s["list"][:2] == ["gamemode", other] and s["server"] == "true")
     client.picture("list")
     step("opens a list while typing")
     client.keys("Tab")
     client.expect("Tab completes", lambda s: s["text"] == "/gamemode")
     client.keys("Tab")
-    client.expect("Tab goes on", lambda s: s["text"] == "/gamerule")
+    client.expect("Tab goes on", lambda s: s["text"] == "/" + other)
     client.keys("shift+Tab")
     client.expect("Shift and Tab go back", lambda s: s["text"] == "/gamemode" and s["cursor"] == "9")
     step("Tab and Shift+Tab go around")
@@ -176,16 +178,20 @@ def play(client, server, say, steps):
     server.wait(say["creative"], 10, before)
     step("the server gets the finished command")
 
-    client.chat("/gam")
-    state = client.expect("The list is on the screen", lambda s: s["list"] == ["gamemode", "gamerule"] and s["place"].split(",")[3] == "2")
+    client.chat(prefix)
+    state = client.expect("The list is on the screen", lambda s: s["list"] == ["gamemode", other] and s["place"].split(",")[3] == "2")
     left, top, width, lines = map(int, state["place"].split(",")[:4])
     client.point(left + 10, top + 6)
     client.point(left + 10, top + 18)
     client.expect("The mouse selects", lambda s: s["selected"] == "1")
     client.x("click", 1)
-    client.expect("A click completes", lambda s: s["text"] == "/gamerule")
+    client.expect("A click completes", lambda s: s["text"] == "/" + other)
     step("the mouse selects")
-    client.type(" ")
+    if classic:
+        # Through 1.7 there are fewer rules than visible rows. Scroll the command list instead.
+        client.chat("/")
+    else:
+        client.type(" ")
     state = client.expect("A long list", lambda s: s["open"] == "true" and len(s["list"]) > 12)
     left, top, width, lines = map(int, client.expect("Drawn", lambda s: int(s["place"].split(",")[2]) > 0)["place"].split(",")[:4])
     client.point(left + 5, top + 6)
@@ -234,7 +240,7 @@ def play(client, server, say, steps):
     step("nothing is left when it is off")
 
 
-def beta(client, server, steps):
+def beta(client, server, steps, fixture=False):
     client.chat("/sugar")
     client.expect("Local command", lambda s: s["list"] == ["sugartab"] and s["tree"] == "false")
     client.keys("Tab")
@@ -246,6 +252,11 @@ def beta(client, server, steps):
     client.keys("Down", "Tab")
     client.expect("Cycling", lambda s: s["text"].startswith("/sugartab enabled ") and s["text"].split()[-1] in ("true", "false"))
     steps.append("local command, arguments and keys")
+    if fixture:
+        client.chat("hi Lab")
+        client.keys("Tab")
+        client.expect("Tab list name", lambda s: s["text"] == "hi LabPlayer")
+        steps.append("another name from the fixture's tab list")
     client.chat("hi Te")
     client.keys("Tab")
     client.expect("Known player", lambda s: s["text"] == "hi Tester")
@@ -353,17 +364,27 @@ def inside(plan):
     children = []
     try:
         folder = Path("/lab/server")
-        launch = plan["server"].get("launch") or ["-jar", plan["server"]["jar"]]
-        server = Child("server", [*plan["server"]["java"], "-Xmx2G", *launch, "nogui"], folder)
-        children.append(server)
-        server.wait(r"Done \(|For help, type", 90)
+        fixture = plan["server"] and plan["server"].get("fixture")
+        if fixture:
+            server = Child("server", ["/usr/bin/python3", "-Bu", "early.py", fixture], folder)
+            children.append(server)
+            server.wait("Early fixture ready", 5)
+        elif plan["server"]:
+            launch = plan["server"].get("launch") or ["-jar", plan["server"]["jar"]]
+            server = Child("server", [*plan["server"]["java"], "-Xmx2G", *launch, "nogui"], folder)
+            children.append(server)
+            server.wait(r"Done \(|For help, type", 90)
         children.append(subprocess.Popen(["Xvfb", ":9", "-screen", "0", "854x480x24", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         time.sleep(1)
-        client = Client(plan["client"], 25565)
+        client = Client(plan["client"], 25565 if plan["server"] else None)
         children.append(client)
         client.expect("The game started with the mod", lambda s: "level" in s, 120)
         result["reached"] = "booted"
         print(f"{time.monotonic() - begun:4.0f} s started", flush=True)
+        if not plan["server"]:
+            client.picture("booted")
+            print("BOOTED (client only)", flush=True)
+            return
         client.expect("The game is on the server", lambda s: s["connected"] == "true", 60)
         result["reached"] = "connected"
         time.sleep(3)
@@ -384,18 +405,18 @@ def inside(plan):
                 client.expect("Fallback restored", lambda s: name in s["list"], 12)
                 steps.append("live Beta label import, withdrawal and fallback restoration")
             else:
-                beta(client, server, steps)
+                beta(client, server, steps, fixture)
         elif plan["server"].get("enhanced"):
             enhanced(client, server, steps, plan["server"].get("permissions"))
         else:
             server.say("op " + NAME)
             time.sleep(1)
-            play(client, server, {"creative": rf"{NAME}: Set (own|{NAME}'s) game mode"}, steps)
+            play(client, server, {"creative": rf"{NAME}: Set (own|{NAME}'s) game mode"}, steps, plan["server"].get("classic"))
         crashes = [line for line in client.lines if re.search(r"codes\.castled\.sugartab\.|codes/castled/sugartab/|\[SugarTab\]|sugartab\.mixins", line)]
         if crashes:
             raise Wrong("".join(crashes))
-        result["reached"] = "works"
-        print("PASS", flush=True)
+        result["reached"] = "fixture" if fixture else "works"
+        print("PASS (client with protocol fixture)" if fixture else "PASS", flush=True)
     except Wrong as e:
         result["wrong"] = str(e)
         print("FAIL", e, flush=True)
@@ -403,8 +424,8 @@ def inside(plan):
         for child in children:
             process = child.process if isinstance(child, Child) else child
             process.kill()
-    result["steps"] = steps
-    Path("/lab/result.json").write_text(json.dumps(result, indent=1))
+        result["steps"] = steps
+        Path("/lab/result.json").write_text(json.dumps(result, indent=1))
     sys.exit("wrong" in result)
 
 
@@ -417,7 +438,8 @@ def main():
     parser.add_argument("out", type=lambda p: Path(p).resolve())
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader")
-    parser.add_argument("--server", default="vanilla", help="vanilla, or directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--server", default="vanilla", help="vanilla, fixture (1.0–1.2.3), a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
     args = parser.parse_args()
@@ -429,7 +451,15 @@ def main():
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
-    if args.version.startswith("b") and args.permissions and not args.companion:
+    if args.boot_only:
+        backend = None
+    elif args.server == "fixture":
+        import early
+        if args.version not in early.PROTOCOL or args.permissions or args.companion:
+            raise SystemExit("The fixture only tests 1.0–1.2.3 clients without plugins")
+        shutil.copyfile(HERE / "early.py", server / "early.py")
+        backend = dict(beta=True, fixture=args.version)
+    elif args.version.startswith("b") and args.permissions and not args.companion:
         base = Path(args.server)
         for directory in ("mods", "libs"):
             shutil.copytree(base / directory, server / directory)
@@ -441,9 +471,9 @@ def main():
             settings.write("allow-nether=false\nserver-port=25565\n")
         backend = dict(java=[os.environ["JAVA_HOME"] + "/bin/java"], beta=True, permissions=True,
                        command=["whoami", "retrocommands.command.whoami"], launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
-    elif args.version.startswith("b"):
+    elif args.version.startswith("b") or ("beta" in parts.TARGETS[args.version]["layers"] and args.server != "vanilla"):
         if not Path(args.server).is_file():
-            raise SystemExit("Pass a native Beta server jar with --server")
+            raise SystemExit("Pass a native server jar with --server or use --boot-only")
         shutil.copyfile(args.server, server / "server.jar")
         if args.companion:
             (server / "plugins").mkdir()
@@ -458,6 +488,10 @@ def main():
         backend = dict(java=[java], jar="server.jar", beta=True, permissions=bool(args.permissions), command=["tabcommands", "sugartabbeta.command.stsync"])
     elif args.server == "vanilla":
         backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.version)))
+        if "beta" in parts.TARGETS[args.version]["layers"]:
+            backend["beta"] = True
+        if "classic" in parts.TARGETS[args.version]["layers"] or args.version.startswith("1.7."):
+            backend["classic"] = args.version
     else:
         base = Path(args.server)
         shutil.copyfile(base / "server.jar", server / "server.jar")
