@@ -373,14 +373,15 @@ def inside(plan):
                 client.chat("/stsync 2")
                 client.keys("Return")
                 time.sleep(1)
-                client.chat("/who")
-                client.expect("Live command", lambda s: "whoami" in s["list"])
+                name, node = plan["server"]["command"]  # one that was never typed, because the client remembers those
+                client.chat("/" + name[:3])
+                client.expect("Live command", lambda s: name in s["list"])
                 client.picture("allowed")
-                server.say("lp user Tester permission set retrocommands.command.whoami false")
-                client.expect("Live denial", lambda s: not s["list"] and s["text"] == "/who", 12)
+                server.say(f"lp user Tester permission set {node} false")
+                client.expect("Live denial", lambda s: not s["list"] and s["text"] == "/" + name[:3], 12)
                 client.picture("denied")
-                server.say("lp user Tester permission unset retrocommands.command.whoami")
-                client.expect("Fallback restored", lambda s: "whoami" in s["list"], 12)
+                server.say(f"lp user Tester permission unset {node}")
+                client.expect("Fallback restored", lambda s: name in s["list"], 12)
                 steps.append("live Beta label import, withdrawal and fallback restoration")
             else:
                 beta(client, server, steps)
@@ -417,7 +418,7 @@ def main():
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader")
     parser.add_argument("--server", default="vanilla", help="vanilla, or directory with a Sugarcane server.jar, cache and Via plugins")
-    parser.add_argument("--permissions", action="store_true", help="exercise /lp grants on an enhanced server with LuckPerms installed")
+    parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
@@ -428,7 +429,7 @@ def main():
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
-    if args.version.startswith("b") and args.permissions:
+    if args.version.startswith("b") and args.permissions and not args.companion:
         base = Path(args.server)
         for directory in ("mods", "libs"):
             shutil.copytree(base / directory, server / directory)
@@ -439,7 +440,7 @@ def main():
         with (server / "server.properties").open("a") as settings:
             settings.write("allow-nether=false\nserver-port=25565\n")
         backend = dict(java=[os.environ["JAVA_HOME"] + "/bin/java"], beta=True, permissions=True,
-                       launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
+                       command=["whoami", "retrocommands.command.whoami"], launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
     elif args.version.startswith("b"):
         if not Path(args.server).is_file():
             raise SystemExit("Pass a native Beta server jar with --server")
@@ -447,10 +448,14 @@ def main():
         if args.companion:
             (server / "plugins").mkdir()
             shutil.copyfile(args.companion, server / "plugins/SugarTabBeta.jar")
+        if args.permissions:
+            shutil.copytree(args.permissions, server / "plugins", dirs_exist_ok=True)
+            (server / "plugins/LuckPerms/commands.properties").write_text("synthetic-command-permissions=true\ncommand.stsync=auto\n")
         (server / "poseidon.yml").write_text("config-version: 5\nsettings:\n  uuid-fetcher:\n    always-use-graceful-uuids:\n      enabled: true\n")
         with (server / "server.properties").open("a") as settings:
             settings.write("allow-nether=false\n")
-        backend = dict(java=["/java8/bin/java"], jar="server.jar", beta=True)
+        java = os.environ["JAVA_HOME"] + "/bin/java" if args.permissions else "/java8/bin/java"
+        backend = dict(java=[java], jar="server.jar", beta=True, permissions=bool(args.permissions), command=["tabcommands", "sugartabbeta.command.stsync"])
     elif args.server == "vanilla":
         backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.version)))
     else:
@@ -462,7 +467,7 @@ def main():
         with (server / "server.properties").open("a") as settings:
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
-        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=args.permissions)
+        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=bool(args.permissions))
     plan = dict(client=dict(parts.client(args.version, args.loader, args.out), mod=str(mod)), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)

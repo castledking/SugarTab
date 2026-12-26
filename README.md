@@ -22,7 +22,7 @@ See [tested configurations and limitations](docs/compatibility.md) before choosi
 
 Type `/sugartab` to see settings or `/sugartab delay 180` to wait 180 ms after typing. Use `/sugartab enabled false` to return to vanilla input and `/sugartab enabled true` to turn completion back on. These settings commands stay on your client. You can also edit `config/sugartab.properties` and use `/sugartab reload`.
 
-**Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On Beta, SugarTab sends no automatic requests. Use `/stsync 1` only on a server with the companion installed.
+**Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On Beta, SugarTab sends no automatic requests. Use `/stsync 1` or `/stsync 2` only on a server which supports it, such as one with the companion.
 
 ## Build and test
 

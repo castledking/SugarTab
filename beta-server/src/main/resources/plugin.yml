@@ -4,5 +4,5 @@ main: codes.castled.sugartab.beta.BetaCommands
 commands:
   stsync:
     description: List the plugin commands configured for SugarTab
-    usage: /stsync 1
+    usage: /stsync 1 (once) or /stsync 2 (keeps up for a minute)
     aliases: [tabcommands]
