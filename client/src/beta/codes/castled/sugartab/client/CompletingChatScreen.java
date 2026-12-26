@@ -36,7 +36,12 @@ final class CompletingChatScreen extends ChatScreen implements ChatField, Surfac
 
     @Override
     public void keyPressed(char letter, int key) {
-        if (key == Keyboard.KEY_RETURN && this.lastChatMessage.trim().equals("/stsync 1")) SugarTabClient.syncing();
+        if (key == Keyboard.KEY_RETURN) {
+            String command = this.lastChatMessage.trim();
+            if (command.equals("/stsync 1") || command.equals("/stsync 2")) {
+                SugarTabClient.syncing(command.equals("/stsync 2"));
+            }
+        }
         if (key == Keyboard.KEY_RETURN && this.mod.sent(this.lastChatMessage.trim(), SugarTabClient.now())) {
             this.minecraft.openScreen(null);
             return;

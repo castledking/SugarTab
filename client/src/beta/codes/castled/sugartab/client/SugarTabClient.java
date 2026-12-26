@@ -21,22 +21,29 @@ public final class SugarTabClient implements Game {
     private final Collection<String> pending = new LinkedHashSet<String>();
     private long receiveUntil, expires;
 
-    static void syncing() {
+    private boolean subscribed;
+
+    static void syncing(boolean subscribe) {
         if (instance.mod.config.enabled && instance.mod.config.enhanced) {
             instance.discovered.clear();
             instance.pending.clear();
-            instance.receiveUntil = now() + 5000;
+            instance.subscribed = subscribe;
+            instance.receiveUntil = now() + (subscribe ? 60000 : 5000);
         }
     }
 
     public static boolean receive(String line) {
+        // RetroCommands prefixes plain feedback with the default white formatting code.
+        if (line.startsWith("\u00a7fSugarTab")) line = line.substring(2);
         if (instance == null || instance.receiveUntil == 0 || now() > instance.receiveUntil
-                || !line.startsWith("SugarTab1: ") || !instance.mod.config.enabled || !instance.mod.config.enhanced) return false;
+                || !line.startsWith(instance.subscribed ? "SugarTab2: " : "SugarTab1: ") || !instance.mod.config.enabled || !instance.mod.config.enhanced) return false;
         String body = line.substring("SugarTab1: ".length());
         if (body.equals(".")) {
-            instance.receiveUntil = 0;
+            if (!instance.subscribed) instance.receiveUntil = 0;
+            instance.discovered.clear();
             instance.discovered.addAll(instance.pending);
-            instance.expires = now() + 60000;
+            instance.pending.clear();
+            instance.expires = instance.subscribed ? instance.receiveUntil : now() + 60000;
             instance.print("SugarTab received " + instance.discovered.size() + " commands.");
         } else if (line.length() <= 90 && body.matches("[a-z0-9_-]{1,32}( [a-z0-9_-]{1,32})*")) {
             for (String label : body.split(" ")) {
@@ -60,6 +67,10 @@ public final class SugarTabClient implements Game {
             instance.discovered.clear();
             instance.world = instance.game.world;
             if (instance.world != null) instance.mod.joined();
+        }
+        if (!instance.mod.config.enabled || !instance.mod.config.enhanced || now() > instance.receiveUntil) {
+            instance.receiveUntil = 0;
+            instance.pending.clear();
         }
         if (now() >= instance.expires || !instance.mod.config.enabled || !instance.mod.config.enhanced) {
             instance.discovered.clear();

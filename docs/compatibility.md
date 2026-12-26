@@ -73,3 +73,5 @@ python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEI
 ```
 
 The result.json file records the last stage reached and each completed step. The output folder also contains client and server logs and screenshots. CI only compiles, checks mappings and runs unit tests.
+
+On Babric with SugarPerms and RetroCommands 0.8.4, type `/stsync 2` to request live command labels for one minute. The server checks its current dispatcher and sends replacements when visibility changes. Empty lists clear the old suggestions. The client discards the list on expiry, world changes or disabling enhancements. Only server-generated root names travel over ordinary chat. The server checks execution independently. The original `/stsync 1` remains a one-shot request for the Beta Bukkit companion.
