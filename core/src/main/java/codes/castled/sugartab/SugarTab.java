@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.regex.Pattern;
 
 /** Everything that is the same in all versions of the game. There is one for each running game. */
@@ -29,7 +29,7 @@ public final class SugarTab {
     final Game game;
     final OwnCommand command = new OwnCommand(this);
     private final String about;
-    private final Queue<byte[]> incoming = new ConcurrentLinkedQueue<byte[]>();
+    private final Queue<byte[]> incoming = new ArrayBlockingQueue<byte[]>(272);
     private final Set<String> used = new TreeSet<String>();
     private final Path debug = System.getProperty("sugartab.debug") == null ? null : Paths.get(System.getProperty("sugartab.debug"));
     private String debugged = "";
@@ -51,6 +51,8 @@ public final class SugarTab {
 
     /** The player is in a world of a server now. Also for every other world, as proxies change servers this way. */
     public void joined() {
+        // A proxy can switch to an unrelated backend without replacing the connection.
+        if (this.connected) this.left();
         this.connected = true;
         this.greeted = false;
     }
@@ -60,14 +62,15 @@ public final class SugarTab {
         this.greeted = false;
         this.incoming.clear();
         this.used.clear();
-        this.session = new Session();
+        this.session.reset();
+        if (this.chat != null) this.chat.treeChanged();
         this.pace = new Pace();
         this.nativeTab = new NativeTab(this.game, this.pace);
     }
 
     /** A message on {@link Protocol#CHANNEL}. The only method that any thread may call. */
     public void received(byte[] message) {
-        this.incoming.add(message);
+        if (message.length <= 30_000) this.incoming.offer(message);
     }
 
     /** Once per game tick, on the thread that draws. */
@@ -139,7 +142,7 @@ public final class SugarTab {
         if (text == null) {
             return false;
         }
-        if (this.chat != null) {
+        if (this.chat != null && !this.session.welcomed() && this.config.enabled) {
             this.chat.answered(text, answer);
         }
         return true;
@@ -152,7 +155,7 @@ public final class SugarTab {
     /** @param text the text up to the cursor */
     boolean ask(String text, long now, boolean pressed) {
         if (this.session.welcomed()) {
-            if (text.length() > this.session.welcome().longestText || now - this.lastRequest < 1_000 / this.session.welcome().requestsPerSecond + 1) {
+            if (!text.startsWith("/") || text.length() > this.session.welcome().longestText || now - this.lastRequest < 1_000 / this.session.welcome().requestsPerSecond + 1) {
                 return false;
             }
             this.lastRequest = now;
@@ -187,7 +190,9 @@ public final class SugarTab {
     void configured() {
         if (this.session.welcomed() && !(this.config.enabled && this.config.enhanced)) {
             this.game.send(Protocol.stop());
-            this.session = new Session();
+            this.session.reset();
+            this.incoming.clear();
+            if (this.chat != null) this.chat.treeChanged();
         }
         if (!this.session.welcomed()) {
             this.greeted = false;

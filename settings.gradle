@@ -1,2 +1,3 @@
 rootProject.name = 'SugarTab'
 include 'core', 'client'
+if (providers.gradleProperty('poseidonApi').isPresent()) include 'beta-server'

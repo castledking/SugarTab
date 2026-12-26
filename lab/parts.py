@@ -85,11 +85,27 @@ def client(version, loader, out):
         main, arguments = profile["mainClass"], profile["minecraftArguments"]
     else:
         base = f"https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{version}/{LOADER}/profile/json" if loader == "ornithe" else f"https://meta.legacyfabric.net/v2/versions/loader/{version}/{LOADER}/profile/json"
+        if loader == "babric":
+            base = f"https://meta.babric.glass-launcher.net/v2/versions/loader/{version}/{LOADER}/profile/json"
         profile = read(base)
+        if version.startswith("b"):
+            for name in ("org.ow2.asm:asm-all", "net.minecraft:launchwrapper"):
+                libraries.pop(name, None)
+            arguments = "--username ${auth_player_name} --session ${auth_session} --gameDir ${game_directory} --assetsDir ${game_assets}"
         for library in profile["libraries"]:
+            if "natives" in library:
+                entry = library["downloads"]["classifiers"]["natives-linux"]
+                with zipfile.ZipFile(get(entry["url"], entry["sha1"])) as file:
+                    for name in file.namelist():
+                        if name.endswith(".so") and "/" not in name:
+                            (natives / name).write_bytes(file.read(name))
+                continue
             if library.get("name", "").count(":") >= 2 and "url" in library and allowed(library):
                 libraries[key(library["name"])] = get(maven(library["name"], library["url"]), library.get("sha1"))
         main, jvm = profile["mainClass"], profile.get("arguments", {}).get("jvm", [])
+        if loader == "babric":
+            jvm = ["-Dfabric.gameVersion=" + version, "-Dfabric.fixPackageAccess=true"]
+            libraries["failureaccess"] = get(maven("com.google.guava:failureaccess:1.0.1", "https://libraries.minecraft.net"))
     return dict(main=main, arguments=arguments, jvm=jvm, natives=str(natives), assets=game["assets"], version=version,
                 classpath=[str(path) for path in [*libraries.values(), jar]])
 

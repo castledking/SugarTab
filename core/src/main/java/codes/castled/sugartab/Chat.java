@@ -93,9 +93,9 @@ public final class Chat {
         this.basis = basis;
         this.fromServer = fromServer;
         String typed = basis.substring(Math.min(suggestions.start, basis.length()));
-        if (!typed.isEmpty() && suggestions.list.contains(new Suggestion(typed))) { // nothing to complete
+        if (!typed.isEmpty() && suggestions.list.stream().anyMatch(entry -> entry.text.equals(typed))) {
             List<Suggestion> others = new ArrayList<Suggestion>(suggestions.list);
-            others.remove(new Suggestion(typed));
+            others.removeIf(entry -> entry.text.equals(typed));
             suggestions = new Suggestions(suggestions.start, suggestions.end, others);
         }
         this.popup.set(suggestions, this.config().whileTyping && !this.hidden);
@@ -181,11 +181,26 @@ public final class Chat {
 
     /** From a server with SugarTab support, to the last request. */
     void answered(Protocol.Answer answer) {
+        if (this.asked == null || this.text == null || !this.asked.equals(this.before())
+                || !this.field.text().equals(this.text) || this.field.cursor() != this.cursor) return;
         this.details = answer;
         String before = this.detailsFor = this.asked;
         Suggestions suggestions = answer.suggestions;
         if (suggestions.end > before.length() || suggestions.start > suggestions.end) {
             return;
+        }
+        if (suggestions.start == 1 && this.mod.session.tree() != null) {
+            // A server reply can refine the list without repeating the descriptions in the tree.
+            java.util.Map<String, String> descriptions = new java.util.HashMap<String, String>();
+            for (CommandTree.Node node : this.mod.session.tree().root.children()) {
+                if (node.literal != null && !node.description.isEmpty()) descriptions.put(node.literal, node.description);
+            }
+            List<Suggestion> described = new ArrayList<Suggestion>();
+            for (Suggestion entry : suggestions.list) {
+                String tip = descriptions.get(entry.text);
+                described.add(entry.tooltip.isEmpty() && tip != null ? new Suggestion(entry.text, tip) : entry);
+            }
+            suggestions = new Suggestions(suggestions.start, suggestions.end, described);
         }
         this.take(before, suggestions.start == 1 ? this.withClientCommands(suggestions, before) : suggestions);
     }
@@ -426,8 +441,13 @@ public final class Chat {
 
     /** The server's commands are other ones now. */
     void treeChanged() {
-        if (this.text != null && this.applied == null) {
-            this.asked = null;
+        this.details = null;
+        this.asked = null;
+        this.fromServer = false;
+        this.applied = null;
+        this.tabbed = false;
+        this.popup.set(Suggestions.NONE, false);
+        if (this.text != null && this.config().enabled) {
             this.refresh();
         }
     }

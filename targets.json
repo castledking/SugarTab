@@ -1,4 +1,15 @@
 {
+  "b1.7.3": {
+    "json": "https://piston-meta.mojang.com/v1/packages/44f6969326bd45aa00dcd3c4ca3a7c05ebb24c04/b1.7.3.json",
+    "feather": "b1.7.3+build.2",
+    "version": "1.0.0-beta.7.3",
+    "layers": ["beta"],
+    "mixins": ["MinecraftMixin", "BetaChatMixin"],
+    "loaders": {
+      "ornithe": {},
+      "babric": {"names": "https://maven.glass-launcher.net/babric/babric/intermediary/b1.7.3/intermediary-b1.7.3-v2.jar"}
+    }
+  },
   "1.8.9": {
     "json": "https://piston-meta.mojang.com/v1/packages/d546f1707a3f2b7d034eece5ea2e311eda875787/1.8.9.json",
     "feather": "1.8.9+build.2",

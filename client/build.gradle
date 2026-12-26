@@ -23,7 +23,7 @@ dependencies {
     mixin 'org.spongepowered:mixin:0.8.7'
 }
 
-def targets = new JsonSlurper().parse(rootProject.file('targets.json'))
+def targets = new JsonSlurper().parseText(providers.fileContents(rootProject.layout.projectDirectory.file('targets.json')).asText.get())
 def modVersion = (rootProject.file('core/src/main/java/codes/castled/sugartab/SugarTab.java').text =~ /VERSION = "(.+?)"/)[0][1]
 def cacheFolder = rootProject.layout.projectDirectory.dir('.cache')
 def lockFile = rootProject.layout.projectDirectory.file('gradle/downloads.txt')

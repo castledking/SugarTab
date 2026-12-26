@@ -1,11 +1,11 @@
 # What works where
 
-A build that compiles is not a supported build. Each cell names the last step that the build passed:
+Each result below describes a real test on Linux. Build checks alone establish only that an artifact compiled.
 
 | Step | Passed when |
 | --- | --- |
 | compiled | It links against the real game, and every mixin finds its target |
-| booted | The game reached its menu with the mod |
+| booted | The game ticked with the mod active |
 | connected | It joined a server |
 | **works** | The whole play-through in [lab/play.py](../lab/play.py) passed in the real game: the list while typing, Tab and Shift+Tab, arrows, a finished command that reaches the server, mouse and wheel, Escape, names in chat, history, turning it off and on |
 
@@ -16,14 +16,18 @@ A build that compiles is not a supported build. Each cell names the last step th
 | 1.12.2 | works | works | works |
 | 1.8.9 | works | works | works |
 
-All of this on Linux, against the official server of the same version.
+These six clients passed the ordinary UI play-through against their matching official servers. They also connected to Sugarcane 26.4.1 through Via and passed a separate enhanced test for negotiation, live op/deop, hidden arguments, item and player suggestions, command execution and numeric errors.
+
+**Beta 1.7.3** passed a smaller native test on both Babric and Ornithe. Both clients connected to Project Poseidon 1.1.12, completed local settings, selected a nearby player's name, sent chat, recalled a command and imported an alias with the optional [companion](../beta-server). Beta has no native command completion, global player list or SugarTab custom payload transport. Mouse and disabled-mode behavior on Beta still need the full UI test.
+
+The loader runs used Fabric Loader 0.20.1 with each mapping family, or Forge 11.15.1.2318 and 14.23.5.2864. No Quilt or PandoraLauncher run has been verified.
 
 ## Servers
 
 | What the server has | Since | SugarTab uses |
 | --- | --- | --- |
 | Nothing | Beta 1.7.3 to 1.2.5 | Names of players and earlier commands |
-| Tab completion packets | 1.3.1 | The server's answers, one request at a time, and never fast enough to be taken for spam |
+| Tab completion packets | 1.3.1 | The server's answers, one request at a time with a typing delay |
 | [SugarTab protocol](protocol.md) | | The player's commands with their arguments, tooltips, errors |
 
 ## Loaders that exist
@@ -44,17 +48,28 @@ What there is to build on. It says nothing about SugarTab.
 | Beta 1.8, 1.8.1 | yes | | | |
 | Beta 1.7.3 | yes | | | Babric |
 
-Legacy Fabric builds do not load with Ornithe or the other way around, because they use different names for the game. Quilt loads the Ornithe builds where Ornithe supports it, which is not tested yet.
+These are candidate loader families. Ornithe and Legacy Fabric use different mappings. Use only the artifact matching the instance.
 
 ## Through a translator
 
-A server may be behind ViaVersion, or a client behind ViaProxy.
+| Client | Route to Sugarcane 26.4.1 | Result |
+| --- | --- | --- |
+| 1.12.2 | ViaVersion 5.13.3-SNAPSHOT and ViaBackwards 5.13.2 | Enhanced protocol tested |
+| 1.8.9 | Same stack with ViaRewind 4.2.2-SNAPSHOT | Enhanced protocol tested |
+| Other releases | ViaLegacy or ViaProxy | No end-to-end result |
+| Beta 1.7.3 | ViaProxy and Beta2Release | Untested. The Beta chat companion does not translate to Sugarcane. An enhanced bridge would need a separate adapter. |
 
-| Client | Translated to a modern server by | Tab completion | SugarTab protocol |
-| --- | --- | --- | --- |
-| 1.9 to 1.12.2 | ViaBackwards | yes, without tooltips | passes |
-| 1.7.2 to 1.8.9 | ViaBackwards and ViaRewind | yes, without tooltips | passes |
-| 1.0 to 1.6.4 | nothing. ViaProxy only passes them on to servers of their version | | |
-| Beta 1.7.3 | ViaProxy with Beta2Release | the old protocol has none | needs an adapter in the proxy |
+All three Via plugins were installed together. The lab checks completion independently of terrain rendering. Older clients cannot represent the entire height of a modern world.
 
-This is from their source code. It gets tested before a version is called supported.
+## Running the lab
+
+The lab uses Linux, Java 8 in `.cache/java8`, JDK 25 on PATH, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
+
+```sh
+python3 -B lab/play.py "$EULA" lab/run/vanilla 1.8.9 forge
+python3 -B lab/play.py "$EULA" lab/run/enhanced 1.12.2 ornithe --server "$SUGARCANE"
+python3 -B lab/play.py "$EULA" lab/run/beta b1.7.3 babric --server "$POSEIDON"
+python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion beta-server/build/libs/sugartab-beta-server.jar
+```
+
+The result.json file records the last stage reached and each completed step. The output folder also contains client and server logs and screenshots. CI only compiles, checks mappings and runs unit tests.

@@ -1,41 +1,36 @@
 # SugarTab
 
-The command completion of modern Minecraft for old versions: a list of suggestions while you type, ghost text, colors for commands and their arguments, and names of players in chat.
+SugarTab brings a live command dropdown to older Minecraft clients. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.
 
-It works on every server through the Tab completion that the server already has. On a [Sugarcane](https://github.com/castledking/Sugarcane) server it also knows all commands that you may use, what they need, and what is wrong with the one that you type.
+**Development builds** are available from [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml). Pick the jar for your exact game version and loader and place it in the instance's `mods` folder. Install only one SugarTab jar. The optional Beta server plugin belongs in the server's `plugins` folder.
 
-Early work. [docs/compatibility.md](docs/compatibility.md) says what has been tested, and in which way. Nothing else is supported yet.
+| Minecraft | Client builds | Where the suggestions come from |
+| --- | --- | --- |
+| 1.8.9 and 1.12.2 | Forge, Ornithe, Legacy Fabric | Native Tab responses on ordinary servers. A compatible Sugarcane server adds a command tree, argument types, tooltips and parse errors. |
+| Beta 1.7.3 | Babric, Ornithe | Nearby players and commands you typed. The optional [Beta companion](beta-server) can share plugin command names. |
 
-## Using it
+See [tested configurations and limitations](docs/compatibility.md) before choosing a build. Other versions, Quilt and launcher integration are still planned.
 
-Open the chat and type. A command shows its suggestions by itself, a normal message only on Tab.
+## Controls
 
-| Key | |
+| Input | Action |
 | --- | --- |
-| Tab, Shift+Tab | Take the suggestion, then the next or the one before |
-| Up, Down | Choose. Without a list they go through the history, as always |
-| Mouse | Click or scroll |
-| Escape | Close the list, then the chat |
+| Tab or Shift+Tab | Accept a suggestion and cycle forward or backward |
+| Up or Down | Select a row. With the list closed the game handles the key. |
+| Click or scroll | Select a suggestion or move through the list |
+| Escape | Dismiss the list, then close chat |
 
-`/sugartab` lists all settings, `/sugartab <setting> <value>` changes one, and `/sugartab enabled false` gives you the normal chat back. The command never reaches the server. Everything is also in `config/sugartab.properties`.
+Type `/sugartab` to see settings or `/sugartab delay 180` to wait 180 ms after typing. Use `/sugartab enabled false` to return to vanilla input and `/sugartab enabled true` to turn completion back on. These settings commands stay on your client. You can also edit `config/sugartab.properties` and use `/sugartab reload`.
 
-## How it is made
+**Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On Beta, SugarTab sends no automatic requests. Use `/stsync 1` only on a server with the companion installed.
 
-| Folder | |
-| --- | --- |
-| [core](core) | Everything that no version of Minecraft is needed for: suggestions, the list, keys, colors, settings, and the [protocol](docs/protocol.md). Java 8, no dependencies |
-| [client](client) | The few lines that are different for each version and each loader |
-| [buildSrc](buildSrc) | Gets the game and its names, and turns the same code into a mod for every loader in [targets.json](targets.json) |
-| [lab](lab) | Starts the real game against a real server, types, and looks at what happens |
+## Build and test
 
-`./gradlew build` makes all mods in `build/mods` and runs the tests of the core. It needs Java 21 or later, and downloads each file only once and only with the checksum in [gradle/downloads.txt](gradle/downloads.txt).
+Run `./gradlew build` with JDK 25. The build creates separate Java 8 mods in `build/mods` and runs the shared tests. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
 
-The lab needs Linux with `bwrap`, `Xvfb`, `xdotool` and Java 8:
+- [core](core) contains the shared engine, renderer, configuration and [protocol](docs/protocol.md).
+- [client](client) contains game adapters, Forge events and Fabric mixins.
+- [buildSrc](buildSrc) maps the targets in [targets.json](targets.json) and verifies the resulting jars.
+- [lab](lab) drives real clients and servers in an isolated Linux sandbox. See [reproduction instructions](docs/compatibility.md#running-the-lab).
 
-```
-python3 lab/play.py <file with eula=true> <new folder> 1.8.9 forge --server vanilla
-```
-
-## License
-
-[GPL-3.0-only](LICENSE)
+SugarTab is licensed under [GPL-3.0-only](LICENSE).

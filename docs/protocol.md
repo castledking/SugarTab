@@ -11,7 +11,7 @@ A server that speaks this gives SugarTab what the old protocol has no place for:
 
 ## Transport
 
-Plugin messages on the channel `sugartab:v1`. The name is short enough for versions before 1.13 and has the namespace that later ones want, so ViaVersion, ViaBackwards, Velocity and BungeeCord pass it on. No message is longer than 30,000 bytes.
+Plugin messages on the channel `sugartab:v1`. The name is short enough for versions before 1.13 and has the namespace that later ones want, so it can pass through translators that preserve namespaced plugin messages. See the [tested routes](compatibility.md#through-a-translator). No message is longer than 30,000 bytes.
 
 Minecraft 1.0 and Beta have no plugin messages. See [compatibility.md](compatibility.md) for what this means.
 
@@ -34,7 +34,7 @@ Every message starts with a number that says what it is.
 | 2 `REQUEST` | number: id, higher than the one before, text: the command up to the cursor, with its slash |
 | 3 `STOP` | Nothing. The player turned this off, so the server forgets about it until the next `HELLO` |
 
-The client sends `HELLO` whenever it gets into another world, because proxies change the server behind the player this way. A server may get it several times.
+The client starts a fresh negotiation with tree id zero on every world change because a proxy can switch backends. A server may get it several times.
 
 ## From the server
 
@@ -43,6 +43,8 @@ The client sends `HELLO` whenever it gets into another world, because proxies ch
 | 1 `WELCOME` | number: version that both speak, number: most requests per second, number: longest text in letters |
 | 2 `TREE` | fixed: id, number: this part from 0 on, number: how many parts, then the bytes of the part until the end of the message |
 | 3 `ANSWER` | number: id of the request, number: start and number: end of what a suggestion replaces, list of suggestions with text: suggestion and text: tooltip or nothing, list of spans, number: position of the error + 1 or 0, text: error or nothing |
+
+Without suggestions, start and end are 0 and mean nothing.
 
 A span is three numbers: start, length, and 0 for a literal or 1 for an argument.
 

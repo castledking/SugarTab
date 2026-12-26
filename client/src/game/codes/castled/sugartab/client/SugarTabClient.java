@@ -23,7 +23,7 @@ public class SugarTabClient implements Game {
 
     private final Minecraft minecraft = Minecraft.getInstance();
     private final SugarTab mod;
-    private ClientPlayNetworkHandler server;
+    private volatile ClientPlayNetworkHandler server;
     private Object world;
 
     protected SugarTabClient(String loader) {
@@ -82,7 +82,15 @@ public class SugarTabClient implements Game {
             @Override
             public void channelRead(ChannelHandlerContext context, Object packet) throws Exception {
                 if (packet instanceof CustomPayloadS2CPacket && Protocol.CHANNEL.equals(((CustomPayloadS2CPacket) packet).getChannel())) {
-                    mod.received(Version.bytes((CustomPayloadS2CPacket) packet));
+                    ClientPlayNetworkHandler active = SugarTabClient.this.server;
+                    CustomPayloadS2CPacket payload = (CustomPayloadS2CPacket) packet;
+                    try {
+                        if (active != null && active.connection.channel == channel && payload.getData().readableBytes() <= 30_000) {
+                            mod.received(Version.bytes(payload));
+                        }
+                    } finally {
+                        payload.getData().release();
+                    }
                 } else {
                     super.channelRead(context, packet);
                 }

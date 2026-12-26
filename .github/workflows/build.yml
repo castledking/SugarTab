@@ -1,0 +1,27 @@
+name: Build SugarTab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Fetch the pinned compile-only Beta API
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/poseidon.jar" https://github.com/retromcorg/Project-Poseidon/releases/download/1.1.12-261108-0541-6943873/poseidon-craftbukkit-1.1.12-261108-0541-6943873.jar
+          echo "5a030a5bdfb9c4b7ee5b1a8777f3ef270796d8087ac0c21dfcd977beed5834bc  $RUNNER_TEMP/poseidon.jar" | sha256sum --check
+      - name: Test the engine and verify loader mappings
+        run: ./gradlew --no-daemon build -PposeidonApi="$RUNNER_TEMP/poseidon.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SugarTab-development
+          if-no-files-found: error
+          path: |
+            build/mods/*.jar
+            beta-server/build/libs/*.jar

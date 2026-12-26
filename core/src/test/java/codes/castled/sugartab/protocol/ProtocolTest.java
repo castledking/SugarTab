@@ -52,7 +52,7 @@ class ProtocolTest {
             "stop=" + hex(Protocol.stop()),
             "welcome=" + hex(ServerSide.welcome(1, 20, 256)),
             "answer=" + hex(ServerSide.answer(300, 6, 8, new int[] {1, 4, 0, 6, 2, 1}, -1, "", "Zo\u00eb", "", "Zorro", "A fox")),
-            "error=" + hex(ServerSide.answer(301, 9, 9, new int[0], 6, "No player was found")),
+            "error=" + hex(ServerSide.answer(301, 0, 0, new int[0], 6, "No player was found")),
             "tree=" + hex(ServerSide.parts(7, new byte[] {1, 2, 3}, 2).get(1)));
         assertEquals(lines, Files.readAllLines(Paths.get("../docs/protocol-examples.txt")));
     }

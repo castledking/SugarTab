@@ -1,0 +1,8 @@
+name: SugarTabBeta
+version: '0.1.0'
+main: codes.castled.sugartab.beta.BetaCommands
+commands:
+  stsync:
+    description: List the plugin commands configured for SugarTab
+    usage: /stsync 1
+    aliases: [tabcommands]

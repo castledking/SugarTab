@@ -234,14 +234,119 @@ def play(client, server, say, steps):
     step("nothing is left when it is off")
 
 
+def beta(client, server, steps):
+    client.chat("/sugar")
+    client.expect("Local command", lambda s: s["list"] == ["sugartab"] and s["tree"] == "false")
+    client.keys("Tab")
+    client.type(" en")
+    client.expect("Local option", lambda s: "enabled" in s["list"])
+    client.picture("local")
+    client.keys("Tab")
+    client.type(" ")
+    client.keys("Down", "Tab")
+    client.expect("Cycling", lambda s: s["text"].startswith("/sugartab enabled ") and s["text"].split()[-1] in ("true", "false"))
+    steps.append("local command, arguments and keys")
+    client.chat("hi Te")
+    client.keys("Tab")
+    client.expect("Known player", lambda s: s["text"] == "hi Tester")
+    client.picture("name")
+    client.keys("Return")
+    server.wait("hi Tester", 8)
+    steps.append("player name and ordinary chat")
+    client.chat("/help")
+    client.keys("Return")
+    client.chat("/he")
+    client.expect("Used command", lambda s: "help" in s["list"])
+    client.picture("history")
+    steps.append("command history")
+    if Path("/lab/server/plugins/SugarTabBeta.jar").exists():
+        client.chat("/stsync 1")
+        client.keys("Return")
+        server.wait("issued server command: /stsync 1", 8)
+        time.sleep(.5)
+        client.chat("/tabc")
+        client.expect("Companion alias", lambda s: s["list"] == ["tabcommands"])
+        client.picture("companion")
+        steps.append("opt-in companion sync")
+
+
+def install_probe(base, out, server):
+    classes = out / "probe"
+    classes.mkdir()
+    libraries = os.pathsep.join(map(str, sorted((base / "libraries").rglob("*.jar"))))
+    subprocess.run(["javac", "--release", "25", "-proc:none", "-cp", libraries, "-d", classes, HERE / "Commands.java"], check=True)
+    (classes / "plugin.yml").write_text("""name: SugarTabProbe
+version: '1'
+main: lab.Commands
+api-version: '26.4.1'
+folia-supported: true
+commands:
+  labwarp:
+    description: Visit a test warp
+    aliases: [labgo]
+  labprivate:
+    description: Never displayed
+""")
+    subprocess.run(["jar", "--create", "--file", server / "plugins/SugarTabProbe.jar", "-C", classes, "."], check=True)
+
+
+def enhanced(client, server, steps):
+    client.expect("Sugarcane sent a command tree", lambda s: s["tree"] == "true", 20)
+    client.chat("/labpr")
+    client.expect("Plugin-hidden command stays hidden", lambda s: s["server"] == "true" and not s["list"])
+    client.chat("/labprivate ")
+    client.expect("Hidden plugin arguments", lambda s: s["server"] == "true" and not s["list"] and s["errorAt"] == "1")
+    client.chat("/labwa")
+    client.expect("Bukkit description", lambda s: s["tooltips"].get("labwarp") == "Visit a test warp" and s["server"] == "true")
+    client.picture("description")
+    client.chat("/labgo h")
+    client.expect("Plugin arguments on the player region", lambda s: s["list"] == ["harbor", "hill"])
+    client.picture("warps")
+    steps.append("command hiding, description, Bukkit alias and region-owned provider")
+    client.chat("/gamem")
+    client.expect("No gamemode before op", lambda s: s["server"] == "true" and not s["list"])
+    server.say("op " + NAME)
+    client.expect("The open list updates on op", lambda s: "gamemode" in s["list"], 15)
+    client.picture("op")
+    steps.append("permission grant")
+    client.keys("Tab")
+    client.type(" cr")
+    client.expect("Mode", lambda s: "creative" in s["list"])
+    client.keys("Tab")
+    client.type(" Te")
+    client.expect("Online player", lambda s: NAME in s["list"] and s["server"] == "true")
+    client.picture("player")
+    client.keys("Tab")
+    client.expect("Command", lambda s: s["text"] == "/gamemode creative " + NAME)
+    start = len(server.lines)
+    client.keys("Return")
+    server.wait("issued server command: /gamemode creative " + NAME, 10, start)
+    steps.append("dynamic player and completed command")
+    client.chat("/give Tester sto")
+    client.expect("Item", lambda s: any(x.split(":")[-1] == "stone" for x in s["list"]))
+    client.picture("item")
+    client.chat("/give Tester stone 0")
+    client.expect("Number error", lambda s: int(s["errorAt"]) == 19 and s["error"])
+    client.picture("error")
+    steps.append("item and authoritative error")
+    client.chat("/gamem")
+    client.expect("Operator command", lambda s: "gamemode" in s["list"] and s["server"] == "true")
+    server.say("deop " + NAME)
+    client.expect("Permission withdrawn while typing", lambda s: not s["list"] and s["server"] == "true", 15)
+    client.chat("/gamemode cr")
+    client.expect("Arguments hidden", lambda s: s["server"] == "true" and not s["list"] and s["errorAt"] == "1")
+    client.picture("deop")
+    steps.append("permission withdrawal and hidden arguments")
+
+
 def inside(plan):
     result, steps = {"reached": "nothing"}, []
     children = []
     try:
         folder = Path("/lab/server")
-        server = Child("server", [*plan["server"]["java"], "-Xmx1G", "-jar", plan["server"]["jar"], "nogui"], folder)
+        server = Child("server", [*plan["server"]["java"], "-Xmx2G", "-jar", plan["server"]["jar"], "nogui"], folder)
         children.append(server)
-        server.wait(r"Done \(", 90)
+        server.wait(r"Done \(|For help, type", 90)
         children.append(subprocess.Popen(["Xvfb", ":9", "-screen", "0", "854x480x24", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         time.sleep(1)
         client = Client(plan["client"], 25565)
@@ -251,14 +356,20 @@ def inside(plan):
         print(f"{time.monotonic() - begun:4.0f} s started", flush=True)
         client.expect("The game is on the server", lambda s: s["connected"] == "true", 60)
         result["reached"] = "connected"
-        server.say("op " + NAME)
         time.sleep(3)
         client.focus()
-        play(client, server, {"creative": rf"{NAME}: Set (own|{NAME}'s) game mode"}, steps)
-        result["reached"] = "works"
+        if plan["server"].get("beta"):
+            beta(client, server, steps)
+        elif plan["server"].get("enhanced"):
+            enhanced(client, server, steps)
+        else:
+            server.say("op " + NAME)
+            time.sleep(1)
+            play(client, server, {"creative": rf"{NAME}: Set (own|{NAME}'s) game mode"}, steps)
         crashes = [line for line in client.lines if re.search(r"codes\.castled\.sugartab\.|codes/castled/sugartab/|\[SugarTab\]|sugartab\.mixins", line)]
         if crashes:
             raise Wrong("".join(crashes))
+        result["reached"] = "works"
         print("PASS", flush=True)
     except Wrong as e:
         result["wrong"] = str(e)
@@ -281,7 +392,8 @@ def main():
     parser.add_argument("out", type=lambda p: Path(p).resolve())
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader")
-    parser.add_argument("--server", default="vanilla")
+    parser.add_argument("--server", default="vanilla", help="vanilla, or directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     mod = next(iter(sorted((parts.ROOT / "build/mods").glob(f"*-{args.version}-{args.loader}.jar"))), None)
@@ -291,12 +403,35 @@ def main():
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
-    plan = dict(client=dict(parts.client(args.version, args.loader, args.out), mod=str(mod)), server=dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.version))))
+    if args.version.startswith("b"):
+        if not Path(args.server).is_file():
+            raise SystemExit("Pass a native Beta server jar with --server")
+        shutil.copyfile(args.server, server / "server.jar")
+        if args.companion:
+            (server / "plugins").mkdir()
+            shutil.copyfile(args.companion, server / "plugins/SugarTabBeta.jar")
+        (server / "poseidon.yml").write_text("config-version: 5\nsettings:\n  uuid-fetcher:\n    always-use-graceful-uuids:\n      enabled: true\n")
+        with (server / "server.properties").open("a") as settings:
+            settings.write("allow-nether=false\n")
+        backend = dict(java=["/java8/bin/java"], jar="server.jar", beta=True)
+    elif args.server == "vanilla":
+        backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.version)))
+    else:
+        base = Path(args.server)
+        shutil.copyfile(base / "server.jar", server / "server.jar")
+        for directory in ("cache", "libraries", "plugins"):
+            if (base / directory).exists():
+                shutil.copytree(base / directory, server / directory)
+        with (server / "server.properties").open("a") as settings:
+            settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
+        install_probe(base, args.out, server)
+        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True)
+    plan = dict(client=dict(parts.client(args.version, args.loader, args.out), mod=str(mod)), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)
     box = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64", "--symlink", "usr/bin", "/bin",
            "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/lab", "--ro-bind", "/etc/hosts", "/etc/hosts",
-           "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
+           "--ro-bind-try", "/etc/java25-openjdk", "/etc/java25-openjdk", "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
            "--ro-bind", HERE / "play.py", "/play.py", "--bind", args.out, "/lab", "--chdir", "/lab"]
     sys.exit(subprocess.run([*map(str, box), "/usr/bin/python3", "-Bu", "/play.py", "--inside"]).returncode)
 

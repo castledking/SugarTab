@@ -307,8 +307,26 @@ class ChatTest {
         this.game.ticks(1);
         byte[] hello = this.game.sent.get(this.game.sent.size() - 1);
         assertEquals(Protocol.HELLO, hello[0]);
-        assertEquals(5, hello[hello.length - 1], "tells which commands it has");
-        assertEquals("[tp] team", this.game.list());
+        assertEquals(0, hello[hello.length - 1], "a different backend must send its own commands");
+        assertEquals("", this.game.list());
+        this.game.ticks(6);
+        assertEquals("/t", this.game.asked.get(0), "an ordinary backend gets native requests");
+    }
+
+    @Test
+    void refreshingCommandsDropsOldResultsAndOutstandingRequests() {
+        this.meetServer();
+        this.game.type("/g").ticks(4);
+        this.game.mod.received(ServerSide.answer(1, 1, 2, new int[0], -1, "", "gone", ""));
+        this.game.ticks(1);
+        assertEquals("[gone]", this.game.list());
+        this.game.type("o").ticks(4);
+        for (byte[] part : ServerSide.parts(6, ServerSide.pack(ParsedCommandTest.tree()), 30000)) {
+            this.game.mod.received(part);
+        }
+        this.game.mod.received(ServerSide.answer(2, 1, 3, new int[0], -1, "", "gone", ""));
+        this.game.ticks(1);
+        assertEquals("", this.game.list());
     }
 
     @Test

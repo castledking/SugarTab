@@ -4,11 +4,21 @@ import codes.castled.sugartab.command.CommandTree;
 
 /** The conversation with one server. Without a welcome, the client asks for nothing. */
 public final class Session {
-    private final Protocol.TreeParts parts = new Protocol.TreeParts();
+    private Protocol.TreeParts parts = new Protocol.TreeParts();
     private Protocol.Welcome welcome;
     private CommandTree tree;
     private long treeId;
     private int lastId;
+    private boolean pending;
+
+    /** Do not reuse a request id or command list after a proxy transfer. */
+    public void reset() {
+        this.welcome = null;
+        this.tree = null;
+        this.treeId = 0;
+        this.pending = false;
+        this.parts = new Protocol.TreeParts();
+    }
 
     /** What to do after a message. */
     public interface Listener {
@@ -36,6 +46,7 @@ public final class Session {
 
     /** A new request. Answers to older ones do not count anymore. */
     public byte[] request(String text) {
+        this.pending = true;
         return Protocol.request(++this.lastId, text);
     }
 
@@ -54,11 +65,13 @@ public final class Session {
                 if (whole != null) {
                     this.tree = Protocol.tree(whole);
                     this.treeId = this.parts.id();
+                    this.pending = false;
                     listener.treeChanged();
                 }
             } else if (type == Protocol.ANSWER) {
                 Protocol.Answer answer = Protocol.answer(in);
-                if (answer.id == this.lastId) {
+                if (this.pending && answer.id == this.lastId) {
+                    this.pending = false;
                     listener.answered(answer);
                 }
             }
