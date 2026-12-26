@@ -1,0 +1,30 @@
+{
+  "1.8.9": {
+    "json": "https://piston-meta.mojang.com/v1/packages/d546f1707a3f2b7d034eece5ea2e311eda875787/1.8.9.json",
+    "feather": "1.8.9+build.2",
+    "layers": ["game", "game-1.8"],
+    "loaders": {
+      "ornithe": {},
+      "legacy-fabric": {"names": "https://repo.legacyfabric.net/repository/legacyfabric/net/legacyfabric/intermediary/1.8.9/intermediary-1.8.9-v2.jar"},
+      "forge": {
+        "names": "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.8.9/mcp-1.8.9-srg.zip",
+        "api": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.8.9-11.15.1.2318-1.8.9/forge-1.8.9-11.15.1.2318-1.8.9-universal.jar",
+        "layers": ["forge", "forge-1.8"]
+      }
+    }
+  },
+  "1.12.2": {
+    "json": "https://piston-meta.mojang.com/v1/packages/832d95b9f40699d4961394dcf6cf549e65f15dc5/1.12.2.json",
+    "feather": "1.12.2+build.2",
+    "layers": ["game", "game-1.12"],
+    "loaders": {
+      "ornithe": {},
+      "legacy-fabric": {"names": "https://repo.legacyfabric.net/repository/legacyfabric/net/legacyfabric/intermediary/1.12.2/intermediary-1.12.2-v2.jar"},
+      "forge": {
+        "names": "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.12.2/mcp-1.12.2-srg.zip",
+        "api": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2864/forge-1.12.2-14.23.5.2864-universal.jar",
+        "layers": ["forge", "forge-1.12"]
+      }
+    }
+  }
+}

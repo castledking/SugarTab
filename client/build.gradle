@@ -1,0 +1,98 @@
+import codes.castled.sugartab.build.ApiTask
+import codes.castled.sugartab.build.GameTask
+import codes.castled.sugartab.build.PackTask
+import groovy.json.JsonSlurper
+
+// One mod for every version and loader in targets.json. The names of the tasks have both, like mod_1.8.9_forge
+plugins {
+    id 'java-base'
+}
+
+repositories {
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+    mavenCentral()
+}
+
+configurations {
+    core { canBeConsumed = false }
+    mixin { canBeConsumed = false; transitive = false }
+}
+
+dependencies {
+    core project(':core')
+    mixin 'org.spongepowered:mixin:0.8.7'
+}
+
+def targets = new JsonSlurper().parse(rootProject.file('targets.json'))
+def modVersion = (rootProject.file('core/src/main/java/codes/castled/sugartab/SugarTab.java').text =~ /VERSION = "(.+?)"/)[0][1]
+def cacheFolder = rootProject.layout.projectDirectory.dir('.cache')
+def lockFile = rootProject.layout.projectDirectory.file('gradle/downloads.txt')
+def addToLock = providers.gradleProperty('sugartab.lock').map { it == 'true' }.orElse(false)
+
+def mods = tasks.register('mods') {
+    description = 'Builds the mods for all versions and loaders'
+}
+
+def resources = tasks.register('modResources', Sync) {
+    from 'src/resources'
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_sugartab' } }
+    into layout.buildDirectory.dir('resources')
+}
+
+targets.each { String version, Map target ->
+    def game = tasks.register("game_$version", GameTask) {
+        it.version = target.json
+        feather = target.feather
+        cache = cacheFolder
+        lock = lockFile
+        it.addToLock = addToLock
+        output = layout.buildDirectory.dir("games/$version")
+    }
+    def compile = { String name, List<String> layers, Object more ->
+        tasks.register("compile_${version}_$name", JavaCompile) {
+            source = files(layers.collect { "src/$it" }).asFileTree.matching { include '**/*.java' }
+            classpath = files(game.map { it.output.file('open.jar') }, fileTree(game.flatMap { it.output.dir('libraries') }), configurations.core, more)
+            destinationDirectory = layout.buildDirectory.dir("classes/$version/$name")
+            sourceCompatibility = targetCompatibility = '8'
+            options.release = 8
+            options.encoding = 'UTF-8'
+            options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
+            doFirst {
+                if (source.empty) {
+                    throw new GradleException("$name has no sources")
+                }
+            }
+        }
+    }
+    def fabric = target.loaders.keySet().any { it != 'forge' } ? compile('fabric', target.layers + ['fabric'] + (target.fabricLayers ?: []), configurations.mixin) : null
+    target.loaders.each { String loader, Map options ->
+        def api = loader != 'forge' ? null : tasks.register("api_${version}_forge", ApiTask) {
+            forge = options.api
+            feather = target.feather
+            it.game = game.flatMap { it.output }
+            cache = cacheFolder
+            lock = lockFile
+            it.addToLock = addToLock
+            output = layout.buildDirectory.file("apis/forge-${version}.jar")
+        }
+        def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + options.layers, files(api.flatMap { it.output }))
+        def mod = tasks.register("mod_${version}_$loader", PackTask) {
+            it.loader = loader
+            it.modVersion = modVersion
+            gameVersion = target.version ?: version
+            feather = target.feather
+            names = options.names
+            mixins = target.mixins ?: ['MinecraftMixin']
+            it.game = game.flatMap { it.output }
+            it.api.from(api == null ? configurations.mixin : files(api.flatMap { it.output }))
+            it.compiled = compiled.flatMap { it.destinationDirectory }
+            it.core.from(configurations.core)
+            it.resources.fileProvider(resources.map { it.destinationDir })
+            cache = cacheFolder
+            lock = lockFile
+            it.addToLock = addToLock
+            output = rootProject.layout.buildDirectory.file("mods/sugartab-$modVersion-$version-${loader}.jar")
+        }
+        mods.configure { dependsOn mod }
+    }
+}

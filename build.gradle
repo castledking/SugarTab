@@ -1,0 +1,12 @@
+// ./gradlew build makes and checks everything. The mods are in build/mods
+plugins {
+    id 'base'
+}
+
+tasks.named('assemble') {
+    dependsOn ':client:mods'
+}
+
+tasks.named('check') {
+    dependsOn ':core:check'
+}
