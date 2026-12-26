@@ -1,3 +1,5 @@
+![SugarTab](https://castled.codes/assets/sugartab-banner.png?v=1)
+
 # SugarTab
 
 SugarTab brings a live command dropdown to older Minecraft clients. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.

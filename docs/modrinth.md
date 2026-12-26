@@ -1,4 +1,8 @@
 <p align="center">
+  <img alt="SugarTab" width=100% src="https://castled.codes/assets/sugartab-banner.png?v=1">
+</p>
+
+<p align="center">
   <a href="https://discord.com/invite/pCKdCX6nYr"><img alt="Discord" src="https://img.shields.io/badge/Discord-Community-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
   <a href="https://castled.codes"><img alt="CASTLED CODEX" src="https://castled.codes/assets/logo-banner.png" width="140" height="35"></a>
 </p>
