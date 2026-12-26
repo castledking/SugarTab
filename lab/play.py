@@ -290,7 +290,7 @@ commands:
     subprocess.run(["jar", "--create", "--file", server / "plugins/SugarTabProbe.jar", "-C", classes, "."], check=True)
 
 
-def enhanced(client, server, steps):
+def enhanced(client, server, steps, permissions=False):
     client.expect("Sugarcane sent a command tree", lambda s: s["tree"] == "true", 20)
     client.chat("/labpr")
     client.expect("Plugin-hidden command stays hidden", lambda s: s["server"] == "true" and not s["list"])
@@ -305,6 +305,15 @@ def enhanced(client, server, steps):
     steps.append("command hiding, description, Bukkit alias and region-owned provider")
     client.chat("/gamem")
     client.expect("No gamemode before op", lambda s: s["server"] == "true" and not s["list"])
+    if permissions:
+        node = "lp user " + NAME + " permission set minecraft.command.gamemode "
+        server.say(node + "true")
+        client.expect("Granted through LuckPerms", lambda s: "gamemode" in s["list"], 15)
+        server.say(node + "false")
+        client.expect("Revoked through LuckPerms", lambda s: not s["list"] and s["server"] == "true", 15)
+        server.say("lp user " + NAME + " permission unset minecraft.command.gamemode")
+        server.wait("Unset minecraft.command.gamemode", 10)
+        steps.append("live LuckPerms grant and explicit denial")
     server.say("op " + NAME)
     client.expect("The open list updates on op", lambda s: "gamemode" in s["list"], 15)
     client.picture("op")
@@ -361,7 +370,7 @@ def inside(plan):
         if plan["server"].get("beta"):
             beta(client, server, steps)
         elif plan["server"].get("enhanced"):
-            enhanced(client, server, steps)
+            enhanced(client, server, steps, plan["server"].get("permissions"))
         else:
             server.say("op " + NAME)
             time.sleep(1)
@@ -393,6 +402,7 @@ def main():
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader")
     parser.add_argument("--server", default="vanilla", help="vanilla, or directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--permissions", action="store_true", help="exercise /lp grants on an enhanced server with LuckPerms installed")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
@@ -425,7 +435,7 @@ def main():
         with (server / "server.properties").open("a") as settings:
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
-        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True)
+        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=args.permissions)
     plan = dict(client=dict(parts.client(args.version, args.loader, args.out), mod=str(mod)), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)
