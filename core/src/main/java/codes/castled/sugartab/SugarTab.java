@@ -62,6 +62,7 @@ public final class SugarTab {
         this.greeted = false;
         this.incoming.clear();
         this.used.clear();
+        this.liveLabels = false;
         this.session.reset();
         if (this.chat != null) this.chat.treeChanged();
         this.pace = new Pace();
@@ -175,9 +176,17 @@ public final class SugarTab {
         return names;
     }
 
+    private boolean liveLabels;
+
+    /** Called on the game thread after a Beta server replaces or expires its label list. */
+    public void labelsChanged(boolean live) {
+        this.liveLabels = live;
+        if (this.chat != null) this.chat.treeChanged();
+    }
+
     /** Commands that worked before, which is all that a client can know when the server says nothing. */
     Collection<String> usedCommands() {
-        return this.used;
+        return this.liveLabels ? java.util.Collections.<String>emptyList() : this.used;
     }
 
     Collection<String> clientCommands() {

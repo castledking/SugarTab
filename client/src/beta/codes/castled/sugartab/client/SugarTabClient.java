@@ -44,6 +44,7 @@ public final class SugarTabClient implements Game {
             instance.discovered.addAll(instance.pending);
             instance.pending.clear();
             instance.expires = instance.subscribed ? instance.receiveUntil : now() + 60000;
+            instance.mod.labelsChanged(instance.subscribed);
             instance.print("SugarTab received " + instance.discovered.size() + " commands.");
         } else if (line.length() <= 90 && body.matches("[a-z0-9_-]{1,32}( [a-z0-9_-]{1,32})*")) {
             for (String label : body.split(" ")) {
@@ -73,7 +74,11 @@ public final class SugarTabClient implements Game {
             instance.pending.clear();
         }
         if (now() >= instance.expires || !instance.mod.config.enabled || !instance.mod.config.enhanced) {
-            instance.discovered.clear();
+            if (instance.expires != 0) {
+                instance.expires = 0;
+                instance.discovered.clear();
+                instance.mod.labelsChanged(false);
+            }
         }
         instance.mod.tick(now());
     }

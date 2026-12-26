@@ -353,7 +353,8 @@ def inside(plan):
     children = []
     try:
         folder = Path("/lab/server")
-        server = Child("server", [*plan["server"]["java"], "-Xmx2G", "-jar", plan["server"]["jar"], "nogui"], folder)
+        launch = plan["server"].get("launch") or ["-jar", plan["server"]["jar"]]
+        server = Child("server", [*plan["server"]["java"], "-Xmx2G", *launch, "nogui"], folder)
         children.append(server)
         server.wait(r"Done \(|For help, type", 90)
         children.append(subprocess.Popen(["Xvfb", ":9", "-screen", "0", "854x480x24", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -368,7 +369,21 @@ def inside(plan):
         time.sleep(3)
         client.focus()
         if plan["server"].get("beta"):
-            beta(client, server, steps)
+            if plan["server"].get("permissions"):
+                client.chat("/stsync 2")
+                client.keys("Return")
+                time.sleep(1)
+                client.chat("/who")
+                client.expect("Live command", lambda s: "whoami" in s["list"])
+                client.picture("allowed")
+                server.say("lp user Tester permission set retrocommands.command.whoami false")
+                client.expect("Live denial", lambda s: not s["list"] and s["text"] == "/who", 12)
+                client.picture("denied")
+                server.say("lp user Tester permission unset retrocommands.command.whoami")
+                client.expect("Fallback restored", lambda s: "whoami" in s["list"], 12)
+                steps.append("live Beta label import, withdrawal and fallback restoration")
+            else:
+                beta(client, server, steps)
         elif plan["server"].get("enhanced"):
             enhanced(client, server, steps, plan["server"].get("permissions"))
         else:
@@ -413,7 +428,19 @@ def main():
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
-    if args.version.startswith("b"):
+    if args.version.startswith("b") and args.permissions:
+        base = Path(args.server)
+        for directory in ("mods", "libs"):
+            shutil.copytree(base / directory, server / directory)
+        config = Path("config/sugarperms")
+        shutil.copytree(base / config / "libs", server / config / "libs")
+        shutil.copyfile(base / config / "commands.properties", server / config / "commands.properties")
+        shutil.copyfile(base / "BetaServer.jar", server / "BetaServer.jar")
+        with (server / "server.properties").open("a") as settings:
+            settings.write("allow-nether=false\nserver-port=25565\n")
+        backend = dict(java=[os.environ["JAVA_HOME"] + "/bin/java"], beta=True, permissions=True,
+                       launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
+    elif args.version.startswith("b"):
         if not Path(args.server).is_file():
             raise SystemExit("Pass a native Beta server jar with --server")
         shutil.copyfile(args.server, server / "server.jar")
