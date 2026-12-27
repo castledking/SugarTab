@@ -31,4 +31,7 @@ public interface Game {
 
     /** Shows a line in the chat that only this player sees. */
     void print(String line);
+
+    /** Shows a screen with {@link SugarTab#settings()}. */
+    void openSettings();
 }

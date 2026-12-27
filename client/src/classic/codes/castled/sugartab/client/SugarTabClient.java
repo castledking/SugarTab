@@ -82,5 +82,6 @@ public final class SugarTabClient implements Game {
         if (client != null && client.server == source && data != null) client.mod.received(data);
     }
 
+    @Override public void openSettings() { this.game.openScreen(new SettingsScreen(null)); }
     @Override public void print(String line) { this.game.gui.getChat().addMessage(line); }
 }

@@ -138,6 +138,11 @@ public class SugarTabClient implements Game {
     }
 
     @Override
+    public void openSettings() {
+        this.minecraft.openScreen(new SettingsScreen(null));
+    }
+
+    @Override
     public void print(String line) {
         this.minecraft.gui.getChat().addMessage(new LiteralText(line));
     }

@@ -84,6 +84,9 @@ final class Jars {
     }
 
     static Map<String, byte[]> remap(Path input, Collection<Path> classpath, Names names, boolean mixins) throws IOException {
+        if (names.isEmpty()) {
+            return read(input, ".class");
+        }
         TinyRemapper.Builder builder = TinyRemapper.newRemapper().withMappings(names.forTinyRemapper()).ignoreFieldDesc(true).ignoreConflicts(true).threads(4);
         if (mixins) {
             builder.extension(new MixinExtension());

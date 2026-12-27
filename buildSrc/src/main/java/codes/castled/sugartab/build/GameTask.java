@@ -18,12 +18,13 @@ import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.CacheableTask;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.Internal;
+import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
 import org.gradle.api.tasks.UntrackedTask;
 
 /**
- * Gets one version of the game from Mojang and gives everything in it the names of Feather. The result has named.jar,
+ * Gets one version of the game from Mojang and gives everything in it the names of Feather, or Mojang's own since 1.19.3. The result has named.jar,
  * open.jar without any private parts for the compiler, official.jar, and the libraries of the game.
  */
 @org.gradle.work.DisableCachingByDefault(because = "Mojang's files must not end up in shared caches")
@@ -31,7 +32,9 @@ public abstract class GameTask extends DefaultTask {
     @Input
     public abstract Property<String> getVersion();
 
+    /** Not there for modern versions. */
     @Input
+    @Optional
     public abstract Property<String> getFeather();
 
     @Internal
@@ -63,6 +66,16 @@ public abstract class GameTask extends DefaultTask {
         }
     }
 
+    /** From the names in the original game to those that the code of this mod uses. */
+    static Names names(Downloads downloads, String version, String feather) throws IOException {
+        if (feather != null) {
+            return feather(downloads.get(featherUrl(feather)));
+        }
+        JsonObject files = JsonParser.parseString(Files.readString(downloads.get(version))).getAsJsonObject().getAsJsonObject("downloads");
+        // Since 26.1 the game comes with its real names
+        return files.has("client_mappings") ? Names.mojang(downloads.get(files.getAsJsonObject("client_mappings").get("url").getAsString())) : new Names();
+    }
+
     @TaskAction
     public void prepare() throws IOException {
         Path out = this.getOutput().get().getAsFile().toPath();
@@ -86,7 +99,7 @@ public abstract class GameTask extends DefaultTask {
         Map<String, byte[]> game = new TreeMap<>(Jars.read(downloads.get(json.getAsJsonObject("downloads").getAsJsonObject("client").get("url").getAsString()), ".class"));
         game.keySet().removeIf(name -> name.contains("/") && !name.startsWith("net/minecraft/") && !name.startsWith("com/mojang/"));
         Jars.write(official, game);
-        Map<String, byte[]> named = Jars.remap(official, classpath, feather(downloads.get(featherUrl(this.getFeather().get()))), false);
+        Map<String, byte[]> named = Jars.remap(official, classpath, names(downloads, this.getVersion().get(), this.getFeather().getOrNull()), false);
         Jars.write(out.resolve("named.jar"), named);
         named.replaceAll((name, bytes) -> Jars.open(bytes));
         Jars.write(out.resolve("open.jar"), named);

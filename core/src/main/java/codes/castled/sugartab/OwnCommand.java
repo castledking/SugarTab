@@ -26,6 +26,7 @@ final class OwnCommand {
         String[] words = before.split(" ", -1);
         List<Suggestion> list = new ArrayList<Suggestion>();
         if (words.length == 2) {
+            list.add(new Suggestion("list", "Writes all settings into the chat"));
             list.add(new Suggestion("reload", "Reads the settings from the file again"));
             for (String name : Config.names()) {
                 list.add(new Suggestion(name, Config.info(name)));
@@ -59,6 +60,8 @@ final class OwnCommand {
         Game game = this.mod.game;
         Config config = this.mod.config;
         if (words.length == 1) {
+            this.mod.openSettings();
+        } else if (words.length == 2 && words[1].equals("list")) {
             game.print("SugarTab " + SugarTab.VERSION + ", " + this.mod.level());
             for (String name : Config.names()) {
                 game.print("  " + name + " = " + config.get(name));
@@ -76,7 +79,7 @@ final class OwnCommand {
             this.mod.configured();
             game.print(words[1] + " = " + config.get(words[1]) + (config.enabled ? "" : ". To turn everything on again: /sugartab enabled true"));
         } else {
-            game.print("Usage: /sugartab [reload | <setting> [value]]");
+            game.print("Usage: /sugartab [list | reload | <setting> [value]]");
         }
         return true;
     }

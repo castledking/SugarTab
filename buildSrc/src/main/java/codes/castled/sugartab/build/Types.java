@@ -21,6 +21,8 @@ import org.objectweb.asm.tree.TypeInsnNode;
 
 /** Classes of a jar, and what is in them and above them. */
 final class Types {
+    private final Map<String, byte[]> bytes = new HashMap<>();
+    /** Only those that somebody asked for, as modern versions have ten thousand. */
     private final Map<String, ClassNode> types = new HashMap<>();
 
     /** A member, and the class that really has it. */
@@ -39,20 +41,21 @@ final class Types {
     }
 
     void add(Map<String, byte[]> classes) {
-        for (byte[] bytes : classes.values()) {
-            ClassNode node = new ClassNode();
-            new ClassReader(bytes).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-            this.types.put(node.name, node);
-        }
+        classes.forEach((file, bytes) -> this.bytes.put(file.substring(0, file.length() - ".class".length()), bytes));
     }
 
     ClassNode get(String name) {
-        return this.types.get(name);
+        byte[] bytes = this.bytes.get(name);
+        return bytes == null ? null : this.types.computeIfAbsent(name, key -> {
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(node, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            return node;
+        });
     }
 
     /** Null when no class that is known has it. */
     Found find(String owner, String name, String descriptor) {
-        ClassNode type = this.types.get(owner);
+        ClassNode type = this.get(owner);
         if (type == null) {
             return null;
         }
@@ -78,7 +81,7 @@ final class Types {
 
     /** Whether all classes above are known, so that something that was not found is really not there. */
     boolean isComplete(String owner) {
-        for (ClassNode type = this.types.get(owner); ; type = this.types.get(type.superName)) {
+        for (ClassNode type = this.get(owner); ; type = this.get(type.superName)) {
             if (type == null) {
                 return false;
             }

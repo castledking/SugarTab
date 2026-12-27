@@ -40,6 +40,8 @@ public final class SugarTab {
     private boolean connected, greeted;
     private long lastRequest;
     private Chat chat;
+    private SettingsView settings;
+    private boolean wantsSettings;
 
     /** @param target the version of the game and the loader, like 1.8.9 forge */
     public SugarTab(Config config, Game game, String target) {
@@ -102,6 +104,10 @@ public final class SugarTab {
         if (this.chat != null) {
             this.chat.tick(now);
         }
+        if (this.wantsSettings) {
+            this.wantsSettings = false;
+            this.game.openSettings();
+        }
         if (this.debug != null) {
             this.describe();
         }
@@ -115,6 +121,26 @@ public final class SugarTab {
         if (this.chat == chat) {
             this.chat = null;
         }
+    }
+
+    /** For the screen with the settings, which has to call {@link #closed(SettingsView)} later. */
+    public SettingsView settings() {
+        return this.settings = new SettingsView(this);
+    }
+
+    public void closed(SettingsView settings) {
+        if (this.settings == settings) {
+            this.settings = null;
+        }
+    }
+
+    /** Not right now, as the game still closes its chat after a command. */
+    void openSettings() {
+        this.wantsSettings = true;
+    }
+
+    boolean isConnected() {
+        return this.connected;
     }
 
     /**
@@ -213,7 +239,7 @@ public final class SugarTab {
     }
 
     private void describe() {
-        String now = "level=" + this.level() + "\nconnected=" + this.connected + "\ntree=" + (this.session.tree() != null) + "\n" + (this.chat == null ? "chat=closed\n" : "chat=open\n" + this.chat.describe());
+        String now = "level=" + this.level() + "\nconnected=" + this.connected + "\ntree=" + (this.session.tree() != null) + "\n" + (this.chat == null ? "chat=closed\n" : "chat=open\n" + this.chat.describe()) + (this.settings == null ? "" : this.settings.describe());
         if (now.equals(this.debugged)) {
             return;
         }

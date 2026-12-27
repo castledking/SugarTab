@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -25,6 +26,10 @@ final class Names {
         boolean isMethod() {
             return !this.descriptor.isEmpty();
         }
+    }
+
+    boolean isEmpty() {
+        return this.classes.isEmpty();
     }
 
     String type(String name) {
@@ -82,6 +87,60 @@ final class Names {
             }
         }
         return names;
+    }
+
+    /** From the list that Mojang has next to each version. It starts at the real names. */
+    static Names mojang(Path list) throws IOException {
+        List<String> lines = Files.readAllLines(list);
+        Names real = new Names();
+        for (String line : lines) {
+            if (!line.startsWith(" ") && !line.startsWith("#")) {
+                String[] parts = line.split(" -> ");
+                real.classes.put(parts[0].replace('.', '/'), parts[1].replace(":", "").replace('.', '/'));
+            }
+        }
+        String owner = null;
+        for (String line : lines) {
+            if (line.startsWith("#")) {
+                continue;
+            }
+            if (!line.startsWith(" ")) {
+                owner = line.substring(0, line.indexOf(" -> ")).replace('.', '/');
+                continue;
+            }
+            String[] parts = line.trim().split(" -> ");
+            String member = parts[0].replaceAll("^(\\d+:\\d+:)", ""), type = member.substring(0, member.indexOf(' ')), name = member.substring(member.indexOf(' ') + 1);
+            int arguments = name.indexOf('(');
+            if (arguments < 0) {
+                real.members.put(new Member(owner, name, ""), parts[1]);
+            } else if (!name.startsWith("<")) {
+                StringBuilder descriptor = new StringBuilder("(");
+                for (String argument : name.substring(arguments + 1, name.indexOf(')')).split(",")) {
+                    descriptor.append(argument.isEmpty() ? "" : descriptor(argument));
+                }
+                real.members.put(new Member(owner, name.substring(0, arguments), descriptor + ")" + descriptor(type)), parts[1]);
+            }
+        }
+        return real.reversed();
+    }
+
+    /** Of a type how it is written in Java. */
+    private static String descriptor(String type) {
+        if (type.endsWith("[]")) {
+            return "[" + descriptor(type.substring(0, type.length() - 2));
+        }
+        return switch (type) {
+            case "void" -> "V";
+            case "boolean" -> "Z";
+            case "byte" -> "B";
+            case "char" -> "C";
+            case "short" -> "S";
+            case "int" -> "I";
+            case "long" -> "J";
+            case "float" -> "F";
+            case "double" -> "D";
+            default -> "L" + type.replace('.', '/') + ";";
+        };
     }
 
     private static String before(String path) {

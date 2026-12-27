@@ -6,7 +6,15 @@ final class ForgeVersions {
 
     /** @param game like Minecraft 1.12.2 */
     static void start(String game) throws ReflectiveOperationException {
+        type(game, "ForgeClient").getConstructor().newInstance();
+    }
+
+    static Class<?> settings(String game) throws ReflectiveOperationException {
+        return type(game, "SettingsScreen");
+    }
+
+    private static Class<?> type(String game, String name) throws ReflectiveOperationException {
         String version = game.substring(game.lastIndexOf(' ') + 1).replace('.', '_');
-        Class.forName("codes.castled.sugartab.client.v" + version + ".ForgeClient").getConstructor().newInstance();
+        return Class.forName("codes.castled.sugartab.client.v" + version + "." + name);
     }
 }

@@ -7,7 +7,7 @@ import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 
 /** The mod for Forge 1.3.2 to 1.7.10, where FML had other packages. Later versions see no mod in this class. */
-@Mod(modid = "sugartab", name = "SugarTab", version = SugarTab.VERSION + "+forge", acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.3.2,1.7.10]")
+@Mod(modid = "sugartab", name = "SugarTab", version = SugarTab.VERSION + "+forge", acceptableRemoteVersions = "*", acceptedMinecraftVersions = "[1.3.2,1.7.10]", guiFactory = "codes.castled.sugartab.forge.FmlConfigButton")
 public final class SugarTabFml {
     private boolean started;
 

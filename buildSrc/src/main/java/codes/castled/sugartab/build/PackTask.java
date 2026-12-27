@@ -46,15 +46,27 @@ import org.objectweb.asm.tree.TypeInsnNode;
  */
 @org.gradle.work.DisableCachingByDefault(because = "Fast enough")
 public abstract class PackTask extends DefaultTask {
-    static final String ACCESS_FORGE = "META-INF/sugartab_at.cfg", ACCESS_FABRIC = "sugartab.accesswidener", MIXINS = "sugartab.mixins.json";
+    static final String ACCESS_FORGE = "META-INF/sugartab_at.cfg", ACCESS_NEOFORGE = "META-INF/accesstransformer.cfg", ACCESS_FABRIC = "sugartab.accesswidener", MIXINS = "sugartab.mixins.json";
     private static final String REACH = "codes/castled/sugartab/client/Reach";
+    /** The class for Mod Menu, of which each of these loaders has its own with another API. All others have the one that Fabric has. */
+    static final Map<String, String> MENUS = Map.of("babric", "BabricModMenu", "legacy-fabric", "LegacyModMenu");
 
-    /** ornithe, quilt, legacy-fabric, babric or forge. */
+    /** ornithe, quilt, legacy-fabric, babric or forge, and fabric or neoforge for modern versions. */
     @Input
     public abstract Property<String> getLoader();
 
+    /** Where Mojang describes the version. */
     @Input
+    public abstract Property<String> getVersion();
+
+    /** Not there for modern versions. */
+    @Input
+    @Optional
     public abstract Property<String> getFeather();
+
+    /** The version of Java that the classes are for. */
+    @Input
+    public abstract Property<Integer> getJava();
 
     /** Where the names of this loader are, when they are not in Feather. */
     @Input
@@ -93,8 +105,11 @@ public abstract class PackTask extends DefaultTask {
     @OutputFile
     public abstract RegularFileProperty getOutput();
 
-    /** From the names in the original game to those of a loader. */
+    /** From the names in the original game to those of a loader. Null when they are the same. */
     static Names target(Downloads downloads, String loader, String feather, String url) throws IOException {
+        if (url == null && feather == null) {
+            return null;
+        }
         if (url == null && !loader.equals("forge")) { // Ornithe's names, for Quilt too
             Path file = downloads.get(GameTask.featherUrl(feather));
             try {
@@ -118,9 +133,9 @@ public abstract class PackTask extends DefaultTask {
     public void pack() throws IOException {
         Downloads downloads = new Downloads(this.getCache().get().getAsFile().toPath(), this.getLock().get().getAsFile().toPath(), this.getAddToLock().get());
         Path game = this.getGame().get().getAsFile().toPath(), compiled = this.getCompiled().get().getAsFile().toPath();
-        boolean forge = this.getLoader().get().equals("forge");
-        Names official = target(downloads, this.getLoader().get(), this.getFeather().get(), this.getNames().getOrNull());
-        Names names = GameTask.feather(downloads.get(GameTask.featherUrl(this.getFeather().get()))).reversed();
+        boolean oldForge = this.getLoader().get().equals("forge"), forge = oldForge || this.getLoader().get().equals("neoforge");
+        Names official = target(downloads, this.getLoader().get(), this.getFeather().getOrNull(), this.getNames().getOrNull());
+        Names names = GameTask.names(downloads, this.getVersion().get(), this.getFeather().getOrNull()).reversed();
         if (official != null) {
             names = names.then(official);
         }
@@ -132,7 +147,10 @@ public abstract class PackTask extends DefaultTask {
         this.getApi().forEach(file -> classpath.add(file.toPath()));
         this.getCore().forEach(file -> classpath.add(file.toPath()));
 
-        Map<String, byte[]> files = new TreeMap<>(Jars.remap(compiled, classpath, names, !forge));
+        Map<String, byte[]> files = new TreeMap<>(Jars.remap(compiled, classpath, names, !oldForge));
+        String menu = menu(this.getLoader().get());
+        // Compiled with it are the APIs of others, which are in their mods
+        files.keySet().removeIf(file -> !file.startsWith("codes/castled/") || file.endsWith("ModMenu.class") && (forge || !file.endsWith("/" + menu + ".class")));
         Types before = Types.of(compiled), named = Types.of(game.resolve("named.jar")), after = new Types();
         after.add(files);
         Types real = new Types();
@@ -142,16 +160,20 @@ public abstract class PackTask extends DefaultTask {
 
         if (this.getReach().get()) {
             reach(files, access);
-        } else if (forge) {
+        } else if (oldForge) {
             files.put(ACCESS_FORGE, text(access));
         } else {
-            access.add("accessWidener v2 intermediary"); // sorts before "accessible"
-            files.put(ACCESS_FABRIC, text(access));
+            if (forge) {
+                files.put(ACCESS_NEOFORGE, text(access));
+            } else {
+                access.add("accessWidener v2 " + (official == null ? "official" : "intermediary")); // sorts before "accessible"
+                files.put(ACCESS_FABRIC, text(access));
+            }
             JsonObject mixins = new JsonObject();
             mixins.addProperty("required", true);
             mixins.addProperty("minVersion", "0.8");
             mixins.addProperty("package", "codes.castled.sugartab.client.mixin");
-            mixins.addProperty("compatibilityLevel", "JAVA_8");
+            mixins.addProperty("compatibilityLevel", "JAVA_" + this.getJava().get());
             mixins.add("client", array(this.getMixins().get()));
             JsonObject injectors = new JsonObject();
             injectors.addProperty("defaultRequire", 1);
@@ -159,6 +181,10 @@ public abstract class PackTask extends DefaultTask {
             files.put(MIXINS, json(mixins));
         }
         Jars.write(this.getOutput().get().getAsFile().toPath(), files);
+    }
+
+    static String menu(String loader) {
+        return MENUS.getOrDefault(loader, "ModMenu");
     }
 
     /** Changes the code that reads these fields. */

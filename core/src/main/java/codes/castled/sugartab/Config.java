@@ -119,6 +119,15 @@ public final class Config {
         }
     }
 
+    /** Everything as it was in the beginning. */
+    void reset() {
+        Config other = new Config();
+        for (String name : names()) {
+            this.put(name, other.get(name));
+        }
+        this.save();
+    }
+
     /** Changes a setting and saves it. False when the setting cannot be that. */
     public boolean set(String name, String value) {
         if (!names().contains(name) || !this.put(name, value)) {

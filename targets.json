@@ -1718,5 +1718,637 @@
         ]
       }
     }
+  },
+  "1.19.3": {
+    "json": "https://piston-meta.mojang.com/v1/packages/f5762bc0e754b0e7e693d1dfe4c77b456ada8265/1.19.3.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.19",
+      "modern-draw-1.19"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.19.3/intermediary-1.19.3-v2.jar"
+      }
+    }
+  },
+  "1.19.4": {
+    "json": "https://piston-meta.mojang.com/v1/packages/b9e082c2eab298e272a48877fd5c51deea627ecb/1.19.4.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.19",
+      "modern-draw-1.19"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.19.4/intermediary-1.19.4-v2.jar"
+      }
+    }
+  },
+  "1.20": {
+    "json": "https://piston-meta.mojang.com/v1/packages/0cd3bda70c9fffa796986d3a89f94cf1d69f9a38/1.20.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.19",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20/intermediary-1.20-v2.jar"
+      }
+    }
+  },
+  "1.20.1": {
+    "json": "https://piston-meta.mojang.com/v1/packages/7d22ec1fc932b4fcd0606ad7d076e47c31bb98c9/1.20.1.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.19",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.1/intermediary-1.20.1-v2.jar"
+      }
+    }
+  },
+  "1.20.2": {
+    "json": "https://piston-meta.mojang.com/v1/packages/0aa8977deae260774de557c046f15bae6ecf6e58/1.20.2.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.2/intermediary-1.20.2-v2.jar"
+      }
+    }
+  },
+  "1.20.3": {
+    "json": "https://piston-meta.mojang.com/v1/packages/2f2a84f2d368f2a52cccf83a427de68786f6882c/1.20.3.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.3/intermediary-1.20.3-v2.jar"
+      }
+    }
+  },
+  "1.20.4": {
+    "json": "https://piston-meta.mojang.com/v1/packages/3a2363d905815b524c8853f60d7b38cb264309c6/1.20.4.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.4/intermediary-1.20.4-v2.jar"
+      }
+    }
+  },
+  "1.20.5": {
+    "json": "https://piston-meta.mojang.com/v1/packages/c97aaef69318304215368fb33bc997d1c699df8c/1.20.5.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.5/intermediary-1.20.5-v2.jar"
+      }
+    }
+  },
+  "1.20.6": {
+    "json": "https://piston-meta.mojang.com/v1/packages/2518df1b7e3054b24a09ccf8d22b2cdab74a42a5/1.20.6.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.6/intermediary-1.20.6-v2.jar"
+      }
+    }
+  },
+  "1.21": {
+    "json": "https://piston-meta.mojang.com/v1/packages/86927e7a30d7b83e1260d826090e7284a3fe509b/1.21.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21/intermediary-1.21-v2.jar"
+      }
+    }
+  },
+  "1.21.1": {
+    "json": "https://piston-meta.mojang.com/v1/packages/467f556e32880aa59b8eb2d209e83d96202cf94a/1.21.1.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1-v2.jar"
+      }
+    }
+  },
+  "1.21.2": {
+    "json": "https://piston-meta.mojang.com/v1/packages/2ab5cd1c5d0fea567c46b75a08a3ea09c526d756/1.21.2.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.2/intermediary-1.21.2-v2.jar"
+      }
+    }
+  },
+  "1.21.3": {
+    "json": "https://piston-meta.mojang.com/v1/packages/2f218380f28c57d2461009fad1ec2c69c8c50786/1.21.3.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.3/intermediary-1.21.3-v2.jar"
+      }
+    }
+  },
+  "1.21.4": {
+    "json": "https://piston-meta.mojang.com/v1/packages/a564ad80fc1a102f6a85be5e02489b972abc51f7/1.21.4.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.4/intermediary-1.21.4-v2.jar"
+      }
+    }
+  },
+  "1.21.5": {
+    "json": "https://piston-meta.mojang.com/v1/packages/cbed808d267492ef7afb8a2576640c9f4ea317db/1.21.5.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.20"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.5/intermediary-1.21.5-v2.jar"
+      }
+    }
+  },
+  "1.21.6": {
+    "json": "https://piston-meta.mojang.com/v1/packages/78654646b16b16b56442330be734f9e9b513e584/1.21.6.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.6/intermediary-1.21.6-v2.jar"
+      }
+    }
+  },
+  "1.21.7": {
+    "json": "https://piston-meta.mojang.com/v1/packages/aa544a8f7520fc3b613a39500d5480dfa8518121/1.21.7.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.7/intermediary-1.21.7-v2.jar"
+      }
+    }
+  },
+  "1.21.8": {
+    "json": "https://piston-meta.mojang.com/v1/packages/80d62686a577c7f19fe0dc2abce2cbcea524d774/1.21.8.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.20.2",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.8/intermediary-1.21.8-v2.jar"
+      }
+    }
+  },
+  "1.21.9": {
+    "json": "https://piston-meta.mojang.com/v1/packages/e69b4a13479b9b0bb2710357bca3904d2a0453b4/1.21.9.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.21.9",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.9/intermediary-1.21.9-v2.jar"
+      }
+    }
+  },
+  "1.21.10": {
+    "json": "https://piston-meta.mojang.com/v1/packages/880d8898ca486746e727c46b49f596efe63eb62f/1.21.10.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.21.9",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.10/intermediary-1.21.10-v2.jar"
+      }
+    }
+  },
+  "1.21.11": {
+    "json": "https://piston-meta.mojang.com/v1/packages/4d5135cf09ae5cffc9af649d7a5ab24934ebca7b/1.21.11.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-1.19",
+      "modern-input-1.21.9",
+      "modern-pen-1.20",
+      "modern-draw-1.21.6"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {
+        "names": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11-v2.jar"
+      }
+    }
+  },
+  "26.1": {
+    "json": "https://piston-meta.mojang.com/v1/packages/4607379d733dc2fdf463c113091332f5549dde54/26.1.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-26.1",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.1"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {}
+    }
+  },
+  "26.1.1": {
+    "json": "https://piston-meta.mojang.com/v1/packages/05196c486796d6c7a7723330b5016529e71e5d0b/26.1.1.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-26.1",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.1"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {}
+    }
+  },
+  "26.1.2": {
+    "json": "https://piston-meta.mojang.com/v1/packages/b3013c0ca7ee49df3f76426290d178dab9bfd01e/26.1.2.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-1.19",
+      "modern-game-26.1",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.1"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {},
+      "neoforge": {}
+    }
+  },
+  "26.2": {
+    "json": "https://piston-meta.mojang.com/v1/packages/fee09fdb5a5345b3299abdf8c3bf3510ecbb145a/26.2.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-26.2",
+      "modern-game-26.2",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.1"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {},
+      "neoforge": {}
+    }
+  },
+  "26.3": {
+    "json": "https://piston-meta.mojang.com/v1/packages/8a56e718e635b6285e362744be29149f3402cc6c/26.3.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-26.2",
+      "modern-game-26.2",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.1"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {},
+      "neoforge": {}
+    }
+  },
+  "26.4": {
+    "json": "https://piston-meta.mojang.com/v1/packages/939140a66838424aa7b3e2e2457bdfba2577f29c/26.4.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-26.2",
+      "modern-game-26.4",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.4"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {}
+    }
+  },
+  "26.4.1": {
+    "json": "https://piston-meta.mojang.com/v1/packages/2e78ccd27d8b41f8450ba452a9d47689ee544578/26.4.1.json",
+    "java": 17,
+    "layers": [
+      "modern",
+      "modern-screen-26.2",
+      "modern-game-26.4",
+      "modern-input-1.21.9",
+      "modern-pen-26.1",
+      "modern-draw-26.4"
+    ],
+    "mixins": [
+      "TickMixin",
+      "ScreenMixin",
+      "CommandSuggestionsMixin",
+      "ChatListenerMixin"
+    ],
+    "loaders": {
+      "fabric": {},
+      "neoforge": {}
+    }
   }
 }

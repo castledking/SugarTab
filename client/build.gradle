@@ -3,6 +3,8 @@ import codes.castled.sugartab.build.GameTask
 import codes.castled.sugartab.build.JoinTask
 import codes.castled.sugartab.build.PackTask
 import groovy.json.JsonSlurper
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
 
 // One mod for every loader in targets.json. The parts for each version have tasks like part_1.8.9_forge, the mods like mod_forge
 plugins {
@@ -12,16 +14,26 @@ plugins {
 repositories {
     maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
     mavenCentral()
+    maven {
+        url = 'https://maven.neoforged.net/releases/'
+        content { includeGroupByRegex 'net\\.neoforged.*' }
+    }
 }
 
 configurations {
     core { canBeConsumed = false }
     mixin { canBeConsumed = false; transitive = false }
+    neoforge { canBeConsumed = false; transitive = false }
 }
 
 dependencies {
     core project(':core')
     mixin 'org.spongepowered:mixin:0.8.7'
+    neoforge 'org.spongepowered:mixin:0.8.7'
+    neoforge 'org.ow2.asm:asm-tree:9.11'
+    neoforge 'net.neoforged:mergetool:2.0.7:api'
+    neoforge 'net.neoforged.fancymodloader:loader:13.0.5'
+    neoforge 'net.neoforged:neoforge:26.4.1.7-beta:universal'
 }
 
 def targets = new JsonSlurper().parseText(providers.fileContents(rootProject.layout.projectDirectory.file('targets.json')).asText.get())
@@ -60,6 +72,11 @@ def describe = tasks.register('describeRelease', DescribeRelease) {
 }
 mods.configure { dependsOn joined.values(), describe }
 
+// Modern versions have ten times as many classes, and don't fit into memory all at once
+abstract class Room implements BuildService<BuildServiceParameters.None> {
+}
+def room = gradle.sharedServices.registerIfAbsent('room', Room) { maxParallelUsages = 3 }
+
 targets.each { String version, Map target ->
     def game = tasks.register("game_$version", GameTask) {
         it.version = target.json
@@ -68,6 +85,7 @@ targets.each { String version, Map target ->
         lock = lockFile
         it.addToLock = addToLock
         output = layout.buildDirectory.dir("games/$version")
+        if (target.java) usesService(room)
     }
     def versionSource = tasks.register("version_$version", GenerateMinecraftVersion) {
         minecraft = version
@@ -82,8 +100,8 @@ targets.each { String version, Map target ->
             source(versionSource.flatMap { it.output })
             classpath = files(game.map { it.output.file('open.jar') }, fileTree(game.flatMap { it.output.dir('libraries') }), configurations.core, more)
             destinationDirectory = layout.buildDirectory.dir("classes/$version/$name")
-            sourceCompatibility = targetCompatibility = '8'
-            options.release = 8
+            sourceCompatibility = targetCompatibility = "${target.java ?: 8}"
+            options.release = target.java ?: 8
             options.encoding = 'UTF-8'
             options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
             doFirst {
@@ -93,7 +111,7 @@ targets.each { String version, Map target ->
             }
         }
     }
-    def fabric = target.loaders.keySet().any { it != 'forge' } ? compile('fabric', target.layers + ['fabric'] + (target.fabricLayers ?: []), configurations.mixin) : null
+    def fabric = target.loaders.keySet().any { it != 'forge' } ? compile('fabric', target.layers + (target.java ? ['modern-menu'] : ['settings', 'menu', 'fabric']) + (target.fabricLayers ?: []), configurations.mixin) : null
     target.loaders.each { String loader, Map options ->
         def api = options.api == null ? null : tasks.register("api_${version}_forge", ApiTask) {
             forge = options.api
@@ -104,9 +122,11 @@ targets.each { String version, Map target ->
             it.addToLock = addToLock
             output = layout.buildDirectory.file("apis/forge-${version}.jar")
         }
-        def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + options.layers, api == null ? [] : files(api.flatMap { it.output }))
+        def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + ['settings'] + options.layers, api == null ? [] : files(api.flatMap { it.output }))
         def part = tasks.register("part_${version}_$loader", PackTask) {
             it.loader = loader
+            it.version = target.json
+            java = target.java ?: 8
             feather = target.feather
             names = options.names
             reach = options.reach ?: false
@@ -119,6 +139,7 @@ targets.each { String version, Map target ->
             lock = lockFile
             it.addToLock = addToLock
             output = layout.buildDirectory.file("parts/$loader/${version}.jar")
+            if (target.java) usesService(room)
         }
         joined[loader].configure {
             parts.from(part.flatMap { it.output })
@@ -127,21 +148,24 @@ targets.each { String version, Map target ->
     }
 }
 
-// The classes with @Mod use nothing of the game, so there is only one for each generation of FML.
-def modClasses = { String name, Object more ->
+// The classes with @Mod use nothing that is different between versions, so there is only one for each generation of FML.
+def modClasses = { String name, Object more, int java = 8 ->
     tasks.register("compile_$name", JavaCompile) {
         source = fileTree("src/$name")
         classpath = files(more, configurations.core)
         destinationDirectory = layout.buildDirectory.dir("classes/$name")
-        sourceCompatibility = targetCompatibility = '8'
-        options.release = 8
+        sourceCompatibility = targetCompatibility = "$java"
+        options.release = java
         options.encoding = 'UTF-8'
         options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
     }
 }
-def newMod = modClasses('forge-mod', tasks.named('api_1.12.2_forge', ApiTask).flatMap { it.output })
-def oldMod = modClasses('forge-mod-fml', files(modClasses('fml-api', []), newMod))
+def configButton = modClasses('forge-gui-api', [])
+def newMod = modClasses('forge-mod', files(configButton, tasks.named('api_1.12.2_forge', ApiTask).flatMap { it.output }))
+def oldMod = modClasses('forge-mod-fml', files(configButton, modClasses('fml-api', []), newMod))
 def oldestMod = modClasses('modloader-mod', files(tasks.named('api_1.2.5_forge', ApiTask).flatMap { it.output }, tasks.named('game_1.2.5', GameTask).map { it.output.file('open.jar') }))
+def neoMod = modClasses('neoforge-mod', files(configurations.neoforge, tasks.named('game_26.4.1', GameTask).map { it.output.file('open.jar') }), 17)
+joined.neoforge.configure { common.from(neoMod.flatMap { it.destinationDirectory }) }
 joined.forge.configure { common.from([newMod, oldMod, oldestMod].collect { it.flatMap { it.destinationDirectory } }) }
 
 /** What the release has, for the scripts in release. */

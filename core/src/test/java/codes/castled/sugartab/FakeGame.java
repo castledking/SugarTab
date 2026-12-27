@@ -48,6 +48,11 @@ final class FakeGame implements Game, Surface {
         this.printed.add(line);
     }
 
+    @Override
+    public void openSettings() {
+        this.printed.add("(settings)");
+    }
+
     /** Types letter by letter, one every 50 milliseconds, with a tick after each. */
     FakeGame type(String letters) {
         for (char letter : letters.toCharArray()) {

@@ -20,6 +20,9 @@ public @interface Mod {
     /** Since 1.7. */
     String acceptableRemoteVersions() default "";
 
+    /** Since 1.7. */
+    String guiFactory() default "";
+
     /** Until 1.6.4. */
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.METHOD)
