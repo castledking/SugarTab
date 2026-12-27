@@ -2,6 +2,8 @@
 
 # SugarTab
 
+[Wiki](https://github.com/castledking/SugarTab/wiki) · [Installation](https://github.com/castledking/SugarTab/wiki/Installation) · [Controls and settings](https://github.com/castledking/SugarTab/wiki/Controls-and-Settings) · [Server setup](https://github.com/castledking/SugarTab/wiki/Server-Plugin) · [Troubleshooting](https://github.com/castledking/SugarTab/wiki/Troubleshooting)
+
 SugarTab brings a live command dropdown to older Minecraft clients, and to new ones on old servers. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.
 
 ![Typing a command on Minecraft 1.8.9 and picking from the list](docs/images/demo.gif)

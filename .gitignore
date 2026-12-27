@@ -5,3 +5,5 @@
 *.class
 __pycache__/
 lab/run/
+# The GitHub wiki has its own repository.
+/wiki/
