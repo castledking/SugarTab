@@ -2,7 +2,7 @@
 
 SugarTab 1.1.0 is an optional plugin for CraftBukkit, Spigot and Paper servers from Beta 1.7.3 to 1.12.2. It adds command names to the earliest servers and usage hints to later ones. Players without SugarTab can join as usual.
 
-Put [`sugartab-1.1.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder and restart with Java 8 or newer. Players install [SugarTab 1.0.1](../README.md) for their loader. Modern clients can join with ViaFabricPlus or ViaNeoForgePlus.
+Put [`sugartab-1.1.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder and restart with Java 8 or newer. Players install [SugarTab 1.0.1](../README.md) for their loader. Modern Fabric clients need [Fabric API](https://modrinth.com/mod/fabric-api) and [ViaFabricPlus](https://modrinth.com/mod/viafabricplus). NeoForge clients need [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus).
 
 | Server | What players get | Setup |
 | --- | --- | --- |

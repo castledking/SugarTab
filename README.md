@@ -15,7 +15,7 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 | [Legacy Fabric](https://legacyfabric.net) | `sugartab-1.0.1+legacy-fabric.jar` | 1.3.1–1.8.9 except 1.7.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
 | [Forge](https://files.minecraftforge.net) | `sugartab-1.0.1+forge.jar` | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2. [Old versions](docs/compatibility.md#old-forge) need a few more things |
 | [Babric](https://babric.github.io) | `sugartab-1.0.1+babric.jar` | Beta 1.7.3 |
-| [Fabric](https://fabricmc.net) with [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) | `sugartab-1.0.1+fabric.jar` | Every release from 1.19.3 to 26.4.1 |
+| [Fabric](https://fabricmc.net) with [Fabric API](https://modrinth.com/mod/fabric-api) and [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) | `sugartab-1.0.1+fabric.jar` | Every release from 1.19.3 to 26.4.1 |
 | [NeoForge](https://neoforged.net) with [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus) | `sugartab-1.0.1+neoforge.jar` | 26.1.2, 26.2, 26.3, 26.4.1. [Which builds](docs/compatibility.md#neoforge) |
 
 The last two are for joining servers before 1.13 with a new client. The game has its own list on newer servers, and SugarTab stays out of the way there.

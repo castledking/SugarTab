@@ -105,7 +105,7 @@ Legacy Fabric calls one method of this version `method_21923` in one class and `
 
 **GP3D server mods with SugarTab 1.0.1.** On 1.7.10, Forge, Legacy Fabric, Ornithe and Quilt clients each completed `/claim k` to `/claim kit` on their matching GP3D server and saw an online name for `/claim trust T`. Babric joined a Beta 1.7.3 mod server, where there is no Tab request for the game to answer. A Beta server needs a source of command names such as the Bukkit companion on Poseidon.
 
-On Fabric and NeoForge 26.1.2 with GP3D Universal 20.0.0, Minecraft's own menu completed `/claim k` and both servers delivered the kit. SugarTab left the native menu alone. This test used the universal server jar. The individual 26.1 adapter jars tested separately did not offer the same completion. Installing the SugarTab client mod on a server does not supply commands.
+On Fabric and NeoForge 26.1.2, Minecraft's own menu completed `/claim k` to `/claim kit` and both servers delivered the kit. This worked with GP3D Universal 20.0.0 and with the packaged Fabric and NeoForge releases. The packaged jars worked with SugarTab installed only on the client. The raw 26.1 development jars lacked `alias.yml` and did not offer this completion.
 
 **Before 1.3.1.** These servers have no command list to ask for, so SugarTab offers its own settings, names and the commands you typed. Up to Beta 1.7.3 the names are those of nearby players, later ones use the player list. The tests ran on original servers. Those for Beta 1.0.2, 1.2_02 and 1.3_01 were never archived, so these clients joined another server that speaks the same protocol. On Beta 1.7.3 Babric, Ornithe and Quilt also connected to Poseidon 1.1.12 and imported aliases with the optional [companion](../beta-server).
 
@@ -125,10 +125,12 @@ On Fabric and NeoForge 26.1.2 with GP3D Universal 20.0.0, Minecraft's own menu c
 
 | Server | Versions tested | What the tests check |
 | --- | --- | --- |
-| CraftBukkit and derivatives | Beta 1.7.3 (b1092 and Poseidon), Beta 1.8.1, 1.0, 1.1, 1.2.2–1.2.5 | Import with `/stsync 1`, live updates with `/stsync 2`, aliases, built-in commands, operator grants and removal. |
+| CraftBukkit and derivatives | Beta 1.7.3 (b1092, Poseidon 1.x, Poseidon 2.0.0-rc-5 and UberBukkit), Beta 1.8.1, 1.0, 1.1, 1.2.2–1.2.5 | Import with `/stsync 1`, live updates with `/stsync 2`, aliases, built-in commands, operator grants and removal. |
 | CraftBukkit | 1.3.2, 1.4.2, 1.4.5–1.4.7, 1.5.1, 1.5.2, 1.6.2, 1.6.4, 1.7.2, 1.7.5, 1.7.9, 1.7.10 | A description and usage, completing and submitting an alias, hidden arguments, player names and permission changes in an open menu. |
 | Spigot | 1.8.8 | The same checks with a 1.8.9 Forge client. |
 | Paper and PaperSpigot | 1.7.10, 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2 | The same checks plus asynchronous results and cancellation on Paper 1.12.2. |
+
+The companion targets Java 8. The server itself can require a newer runtime. The Poseidon 2 test used Java 25. Both Poseidon 2 and UberBukkit used a local test profile in the offline lab.
 
 CraftBukkit 1.3.1 R2.0 lacks the plugin Tab API. The companion disables itself there and native completion still works. A 1.3.1 client can join CraftBukkit 1.3.2 for the additional suggestions.
 
