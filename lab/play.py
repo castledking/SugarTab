@@ -567,6 +567,7 @@ permissions:
 """)
     (server / "plugins").mkdir(exist_ok=True)
     subprocess.run(["jar", "--create", "--file", server / "plugins/SugarTabProbe.jar", "-C", classes, "."], check=True)
+    return "OldTab" in sources
 
 
 def companion(client, server, steps, version, permissions=False):
@@ -637,7 +638,8 @@ def companion(client, server, steps, version, permissions=False):
     client.expect("Arguments hidden", lambda s: s["server"] == "true" and not s["list"])
     client.picture("deop")
     steps.append("deop while the list is open")
-    client.keys("Escape", "Escape")
+    # settings() uses client.chat(), which closes exactly the screens still open.
+    # A second Escape after an empty list would open the pause menu on 26.4.
 
 
 def install_probe(base, out, server):
@@ -762,7 +764,7 @@ def inside(plan):
             run(script, client, server, steps)
         elif plan["server"].get("native"):
             native(client, server, steps)
-        elif plan["server"].get("companion") == "1.3.1":
+        elif plan["server"].get("no_plugin_tab"):
             server.wait("only completes the commands of Minecraft itself", 1)
             client.expect("Bukkit without plugin Tab support", lambda s: s["tree"] == "false")
             server.say("op " + NAME)
@@ -876,7 +878,7 @@ def main():
             api = args.bukkit
         if args.plugins:
             shutil.copytree(args.plugins, server / "plugins")
-        old_probe(api, args.out, server)
+        supports_tab = old_probe(api, args.out, server)
         if args.companion:
             shutil.copyfile(args.companion, server / "plugins/SugarTab.jar")
         with (server / "server.properties").open("a") as settings:
@@ -884,7 +886,8 @@ def main():
         if version == "b1.7.3":  # Project Poseidon asks the internet for players without it
             (server / "poseidon.yml").write_text("config-version: 5\nsettings:\n  uuid-fetcher:\n    always-use-graceful-uuids:\n      enabled: true\n")
         backend = dict(java=["/java8/bin/java", "-Djline.terminal=jline.UnsupportedTerminal", "-DIReallyKnowWhatIAmDoingISwear=true"], jar="server.jar", beta="beta" in parts.TARGETS[version]["layers"],
-                       companion=args.companion and version, permissions=bool(args.permissions))
+                       companion=args.companion and version, permissions=bool(args.permissions),
+                       no_plugin_tab=bool(args.companion) and version == "1.3.1" and not supports_tab)
         if backend["beta"] and args.permissions:
             backend["command"] = ["tabcommands", "sugartab.command.stsync"]
             backend["java"][0] = os.environ["JAVA_HOME"] + "/bin/java"

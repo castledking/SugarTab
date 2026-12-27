@@ -11,11 +11,12 @@ repositories {
 }
 
 dependencies {
-    // The newest server it is for. Old covers what Beta 1.7.3 has in another way
-    compileOnly 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    // Paper's profile API references Mojang authlib, which the companion never uses.
+    def paperApi = 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    compileOnly(paperApi) { exclude group: 'com.mojang', module: 'authlib' }
     compileOnly project(':core')
     testImplementation project(':core')
-    testImplementation 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    testImplementation(paperApi) { exclude group: 'com.mojang', module: 'authlib' }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
