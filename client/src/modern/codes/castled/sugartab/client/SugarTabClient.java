@@ -96,6 +96,9 @@ public final class SugarTabClient implements Game {
         this.world = server == null ? null : this.minecraft.level;
         this.kind = server == null ? ServerKind.MODERN : ServerKind.of(Via.version());
         if (server != null) {
+            if (this.kind == ServerKind.ANSWERS_TAB) {
+                ViaMessages.start(this.mod::received);
+            }
             this.mod.joined();
         }
     }
@@ -159,10 +162,10 @@ public final class SugarTabClient implements Game {
         return texts;
     }
 
-    /** There is no way to send the messages of old mods from here. */
+    /** Servers before 1.3 have none. */
     @Override
     public boolean send(byte[] message) {
-        return false;
+        return this.server != null && this.kind == ServerKind.ANSWERS_TAB && ViaMessages.send(message);
     }
 
     @Override

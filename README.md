@@ -10,25 +10,25 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 
 | Loader | Jar | Minecraft |
 | --- | --- | --- |
-| [Ornithe](https://ornithemc.net) | `sugartab-1.0.0+ornithe.jar` | Every release from Beta 1.0 to 1.12.2 |
-| [Quilt](https://ornithemc.net) through Ornithe | `sugartab-1.0.0+quilt.jar` | Every release from 1.3.1 to 1.12.2. [Older ones](docs/compatibility.md#quilt-before-131) need a repair of the loader |
-| [Legacy Fabric](https://legacyfabric.net) | `sugartab-1.0.0+legacy-fabric.jar` | 1.3.1–1.8.9 except 1.7.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
-| [Forge](https://files.minecraftforge.net) | `sugartab-1.0.0+forge.jar` | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2. [Old versions](docs/compatibility.md#old-forge) need a few more things |
-| [Babric](https://babric.github.io) | `sugartab-1.0.0+babric.jar` | Beta 1.7.3 |
-| [Fabric](https://fabricmc.net) with [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) | `sugartab-1.0.0+fabric.jar` | Every release from 1.19.3 to 26.4.1 |
-| [NeoForge](https://neoforged.net) with [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus) | `sugartab-1.0.0+neoforge.jar` | 26.1.2, 26.2, 26.3, 26.4.1. [Which builds](docs/compatibility.md#neoforge) |
+| [Ornithe](https://ornithemc.net) | `sugartab-1.0.1+ornithe.jar` | Every release from Beta 1.0 to 1.12.2 |
+| [Quilt](https://ornithemc.net) through Ornithe | `sugartab-1.0.1+quilt.jar` | Every release from 1.3.1 to 1.12.2. [Older ones](docs/compatibility.md#quilt-before-131) need a repair of the loader |
+| [Legacy Fabric](https://legacyfabric.net) | `sugartab-1.0.1+legacy-fabric.jar` | 1.3.1–1.8.9 except 1.7.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
+| [Forge](https://files.minecraftforge.net) | `sugartab-1.0.1+forge.jar` | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2. [Old versions](docs/compatibility.md#old-forge) need a few more things |
+| [Babric](https://babric.github.io) | `sugartab-1.0.1+babric.jar` | Beta 1.7.3 |
+| [Fabric](https://fabricmc.net) with [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) | `sugartab-1.0.1+fabric.jar` | Every release from 1.19.3 to 26.4.1 |
+| [NeoForge](https://neoforged.net) with [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus) | `sugartab-1.0.1+neoforge.jar` | 26.1.2, 26.2, 26.3, 26.4.1. [Which builds](docs/compatibility.md#neoforge) |
 
 The last two are for joining servers before 1.13 with a new client. The game has its own list on newer servers, and SugarTab stays out of the way there.
 
-Beta 1.7.3 servers can add the optional [companion plugin](beta-server) in their `plugins` folder. It has [versions of its own](https://modrinth.com/mod/sugartab/versions?l=bukkit), players don't need it. Every commit is also built by [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml).
+**Server owners** can add the optional [companion plugin](beta-server) on [tested Bukkit, Spigot and Paper servers](docs/compatibility.md#the-companion-plugin) from Beta 1.7.3 to 1.12.2. Put [`sugartab-1.1.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder. Players install only their loader's mod.
 
 | Server | Where the suggestions come from |
 | --- | --- |
-| 1.3.1–1.12.2 | The server's Tab answers and optional enhanced suggestions. |
-| Beta 1.8–1.2.5 | Commands you typed and names from the player list. |
-| Beta 1.0–1.7.3 | Commands you typed and nearby players. On Beta 1.7.3 the companion can share plugin command names. |
+| 1.3.1–1.12.2 | The server's Tab answers. From 1.3.2 the companion adds descriptions, usage hints and updates when permissions change. |
+| Beta 1.8–1.2.5 | Commands you typed and names from the player list. With the companion, type `/stsync 1` to import command names or `/stsync 2` to follow changes for a minute. |
+| Beta 1.0–1.7.3 | Commands you typed and nearby players. The companion also supports `/stsync` on Beta 1.7.3. |
 
-See [what was tested and how](docs/compatibility.md). On PaperSpigot 1.7.10 with GriefPrevention3D, type `/claim ` to browse the server’s suggestions or `/claim k` and Tab to complete `/claim kit`. Install SugarTab on the client. It leaves ordinary chat and submitted command output unchanged.
+**GriefPrevention3D** supplies its own suggestions. On 1.7.10, type `/claim k` and press Tab for `/claim kit` on PaperSpigot, Forge or Legacy Fabric. On modern Fabric and NeoForge servers the game shows the suggestions itself. See [what was tested](docs/compatibility.md#more-about-the-tests).
 
 ## Controls
 
@@ -45,11 +45,11 @@ Type `/sugartab` to open the settings, with a preview of the list. Where the gam
 
 `/sugartab delay 180` changes one setting from the chat, `/sugartab enabled false` returns to vanilla input, and `/sugartab list` writes all of them into the chat. These commands stay on your client. You can also edit `config/sugartab.properties` and use `/sugartab reload`. On servers since 1.13 a new client has only the list of mods and the file.
 
-**Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On Beta, SugarTab sends no automatic requests. Use `/stsync 1` or `/stsync 2` only on a server which supports it, such as one with the companion.
+**Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On servers before 1.3, SugarTab sends no automatic requests. Use `/stsync 1` or `/stsync 2` only on a server which supports it, such as one with the companion.
 
 ## Build and test
 
-Run `./gradlew build` with JDK 25. It writes one mod for each loader to `build/mods` and runs the shared tests. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
+Run `./gradlew build` with JDK 25. It writes seven mods and the server plugin to `build/mods` and runs the engine and companion tests. [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml) also builds each commit. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
 
 - [core](core) contains the shared engine, renderer, configuration and [protocol](docs/protocol.md).
 - [client](client) contains game adapters, Forge events, a ModLoader mod for the oldest Forge, and mixins for the other loaders. The folders that start with `modern` are for 1.19.3 and newer.

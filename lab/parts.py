@@ -201,8 +201,14 @@ def assets(game):
     index = folder / f"indexes/{game['assetIndex']['id']}.json"
     file = get(game["assetIndex"]["url"], game["assetIndex"]["sha1"])
     index.parent.mkdir(parents=True, exist_ok=True)
-    index.write_bytes(file.read_bytes())
-    wanted = {entry["hash"] for name, entry in json.loads(index.read_text())["objects"].items() if not name.endswith(".ogg") and "/lang/" not in name}
+    # Several clients can share one asset index. Readers must never see a partial write.
+    data = file.read_bytes()
+    if not index.exists() or index.read_bytes() != data:
+        part = index.with_name(f"{index.name}.{os.getpid()}.part")
+        part.write_bytes(data)
+        part.replace(index)
+    objects = json.loads(data)
+    wanted = {entry["hash"] for name, entry in objects["objects"].items() if not name.endswith(".ogg") and "/lang/" not in name}
 
     def fetch(sha1):
         place = folder / "objects" / sha1[:2] / sha1
@@ -214,7 +220,6 @@ def assets(game):
 
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(fetch, wanted))
-    objects = json.loads(index.read_text())
     if not objects.get("virtual"):
         return folder
     names = folder / "virtual" / game["assetIndex"]["id"]  # the game reads the files by name until 1.7.2

@@ -1,8 +1,10 @@
-name: SugarTabBeta
+name: SugarTab
 version: '${version}'
-main: codes.castled.sugartab.beta.BetaCommands
+main: codes.castled.sugartab.bukkit.SugarTabPlugin
+description: Gives players with the SugarTab mod the commands of this server
+website: https://modrinth.com/mod/sugartab
 commands:
   stsync:
-    description: List the plugin commands configured for SugarTab
+    description: Up to 1.2.5, lists the commands for SugarTab. Later, shows how many players use it
     usage: /stsync 1 (once) or /stsync 2 (keeps up for a minute)
     aliases: [tabcommands]

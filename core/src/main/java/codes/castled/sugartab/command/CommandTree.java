@@ -57,7 +57,7 @@ public final class CommandTree {
 
         @Override
         public String toString() {
-            return this.literal != null ? this.literal : "<" + this.argument + ">";
+            return this.literal != null ? this.literal : "...".equals(this.argument) ? this.argument : "<" + this.argument + ">"; // dots: nobody knows
         }
     }
 

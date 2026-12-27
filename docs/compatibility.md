@@ -11,7 +11,7 @@ Each result below describes a real test on Linux. Build checks alone establish o
 
 ## Clients
 
-There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 219 pairs of version and loader in this table **work**: each went through the whole play-through with the released jar, on a vanilla server of the same version unless noted below. So did 34 more where the loader itself has to be repaired first.
+There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 219 version and loader pairs completed the full client test for 1.0.0 on a vanilla server of the same version unless noted below. The [companion tests](#the-companion-plugin) cover the changes in 1.0.1. So did 34 more where the loader itself has to be repaired first.
 
 | Loader | Versions | |
 | --- | --- | --- |
@@ -103,9 +103,13 @@ Legacy Fabric calls one method of this version `method_21923` in one class and `
 
 **1.7.10 with GP3D.** All three 1.7.10 clients connected to PaperSpigot `ab9e48b` with GriefPrevention3D 20.0.0. A non-operator browsed `/claim `, selected a suggestion with the arrow keys, accepted `/claimk` and `/claim k` with Tab, and submitted each command. The server delivered a shovel and stick, then reported the remaining cooldown. The same clients passed the vanilla UI lab on matching servers. A server must answer native completion requests for server commands to appear.
 
+**GP3D server mods with SugarTab 1.0.1.** On 1.7.10, Forge, Legacy Fabric, Ornithe and Quilt clients each completed `/claim k` to `/claim kit` on their matching GP3D server and saw an online name for `/claim trust T`. Babric joined a Beta 1.7.3 mod server, where there is no Tab request for the game to answer. A Beta server needs a source of command names such as the Bukkit companion on Poseidon.
+
+On Fabric and NeoForge 26.1.2 with GP3D Universal 20.0.0, Minecraft's own menu completed `/claim k` and both servers delivered the kit. SugarTab left the native menu alone. This test used the universal server jar. The individual 26.1 adapter jars tested separately did not offer the same completion. Installing the SugarTab client mod on a server does not supply commands.
+
 **Before 1.3.1.** These servers have no command list to ask for, so SugarTab offers its own settings, names and the commands you typed. Up to Beta 1.7.3 the names are those of nearby players, later ones use the player list. The tests ran on original servers. Those for Beta 1.0.2, 1.2_02 and 1.3_01 were never archived, so these clients joined another server that speaks the same protocol. On Beta 1.7.3 Babric, Ornithe and Quilt also connected to Poseidon 1.1.12 and imported aliases with the optional [companion](../beta-server).
 
-**Enhanced protocol.** Ornithe 1.3.1 and Legacy Fabric 1.6.4 passed negotiation, a tooltip, Tab selection and native fallback with a test peer. With the released jars, 1.8.9 on Forge, Quilt and Legacy Fabric and 1.12.2 on Forge, Quilt and Ornithe passed a separate Sugarcane 26.4.1 test through Via for negotiation, live op/deop, hidden arguments, item and player suggestions, command execution and numeric errors. No server that speaks it was tried with Forge before 1.8.9, and SugarTab on ModLoader up to 1.2.5 leaves it out.
+**Enhanced protocol.** Ornithe 1.3.1 and Legacy Fabric 1.6.4 passed negotiation, a tooltip, Tab selection and native fallback with a test peer. With the released jars, 1.8.9 on Forge, Quilt and Legacy Fabric and 1.12.2 on Forge, Quilt and Ornithe passed a separate Sugarcane 26.4.1 test through Via for negotiation, live op/deop, hidden arguments, item and player suggestions, command execution and numeric errors. On ModLoader up to 1.2.5, use the companion's chat sync instead.
 
 ## Servers
 
@@ -114,6 +118,19 @@ Legacy Fabric calls one method of this version `method_21923` in one class and `
 | Nothing | Beta 1.0 to 1.2.5 | Names of players and earlier commands |
 | Tab completion packets | 1.3.1 | The server's answers, one request at a time with a typing delay |
 | [SugarTab protocol](protocol.md) | | The player's commands with their arguments, tooltips, errors |
+
+### The companion plugin
+
+[Companion 1.1.0](../beta-server) runs as a Bukkit plugin on Java 8. The tests use real clients and disposable servers with a small plugin that registers public and permission-restricted commands.
+
+| Server | Versions tested | What the tests check |
+| --- | --- | --- |
+| CraftBukkit and derivatives | Beta 1.7.3 (b1092 and Poseidon), Beta 1.8.1, 1.0, 1.1, 1.2.2–1.2.5 | Import with `/stsync 1`, live updates with `/stsync 2`, aliases, built-in commands, operator grants and removal. |
+| CraftBukkit | 1.3.2, 1.4.2, 1.4.5–1.4.7, 1.5.1, 1.5.2, 1.6.2, 1.6.4, 1.7.2, 1.7.5, 1.7.9, 1.7.10 | A description and usage, completing and submitting an alias, hidden arguments, player names and permission changes in an open menu. |
+| Spigot | 1.8.8 | The same checks with a 1.8.9 Forge client. |
+| Paper and PaperSpigot | 1.7.10, 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2 | The same checks plus asynchronous results and cancellation on Paper 1.12.2. |
+
+CraftBukkit 1.3.1 R2.0 lacks the plugin Tab API. The companion disables itself there and native completion still works. A 1.3.1 client can join CraftBukkit 1.3.2 for the additional suggestions.
 
 ## Through a translator
 
@@ -139,17 +156,19 @@ python3 -B lab/play.py "$EULA" lab/run/java7 1.6.4 forge --java "$JAVA7"
 python3 -B lab/play.py "$EULA" lab/run/old-loader 1.8.9 ornithe --launcher fabric-loader:0.17.3
 python3 -B lab/play.py "$EULA" lab/run/new 26.4.1 fabric --server 1.12.2
 python3 -B lab/play.py "$EULA" lab/run/menu 1.8.9 ornithe --menu --boot-only
-python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion build/mods/sugartab-1.0.1+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --bukkit "$POSEIDON" --companion build/mods/sugartab-1.1.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/cb 1.3.2 ornithe --bukkit "$CRAFTBUKKIT_JAR" --companion build/mods/sugartab-1.1.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/paper 1.21.11 fabric --server 1.12.2 --bukkit "$PAPER_1122_DIR" --companion build/mods/sugartab-1.1.0+bukkit.jar
 ```
 
 The result.json file records the last stage reached and each completed step. The output folder also contains client and server logs and screenshots. CI only compiles, checks mappings and runs unit tests.
 
 On Babric with SugarPerms and RetroCommands 0.8.4, type `/stsync 2` to request live command labels for one minute. The server checks its current dispatcher and sends replacements when visibility changes. Empty lists clear the old suggestions. The client discards the list on expiry, world changes or disabling enhancements. Only server-generated root names travel over ordinary chat. The server checks execution independently. The original `/stsync 1` remains a one-shot request.
 
-The [Beta Bukkit companion](../beta-server) answers both. The Babric and Ornithe clients followed a live denial and its removal on Project Poseidon 1.1.12 with SugarPerms. Protocol tests on Poseidon V2, UberBukkit and CraftBukkit b1092 covered the same updates, aliases, a second player who must not get them, and the end of updates after a world change. To repeat the client test, pass a plugins folder that has SugarPerms and its downloaded libraries, including H2:
+The [Bukkit companion](../beta-server) answers both. The Babric and Ornithe clients followed a live denial and its removal on Project Poseidon 1.1.12 with SugarPerms. Protocol tests on Poseidon V2, UberBukkit and CraftBukkit b1092 covered the same updates, aliases, a second player who must not get them, and the end of updates after a world change. To repeat the client test, pass a plugins folder that has SugarPerms and its downloaded libraries, including H2:
 
 ```sh
-python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.0.1+bukkit.jar --permissions "$PLUGINS"
+python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.1.0+bukkit.jar --permissions "$PLUGINS"
 ```
 
 Add `--permissions` to the enhanced lab command when the template contains SugarPerms or LuckPerms and its downloaded libraries. This checks that a live grant and denial of `minecraft.command.gamemode` update the open list for a non-operator. The 1.12.2 Ornithe client passed this check on Sugarcane 26.4.1 through ViaVersion and ViaBackwards.

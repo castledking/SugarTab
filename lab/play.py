@@ -17,6 +17,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -183,6 +184,8 @@ class Client(Child):
 
 def play(client, server, say, steps, classic=None):
     """What a player does with it. say has the lines that the server writes."""
+    first_line = len(server.lines)  # the server may already have logged the companion's startup
+
     def step(name):
         steps.append(name)
         print(f"{time.monotonic() - begun:4.0f} s {name}", flush=True)
@@ -279,7 +282,7 @@ def play(client, server, say, steps, classic=None):
     client.chat("/gamem")
     client.expect("On again", lambda s: s["open"] == "true" and s["list"] == ["gamemode"])
     client.keys("Escape", "Escape")
-    if any("sugartab" in line.lower() for line in server.lines):
+    if any("sugartab" in line.lower() for line in server.lines[first_line:]):
         raise Wrong("The server saw something about SugarTab")
     step("nothing is left when it is off")
 
@@ -492,15 +495,149 @@ def beta(client, server, steps, fixture=False):
     client.expect("On again", lambda s: s["list"] == ["sugartab"])
     client.keys("Escape", "Escape")
     steps.append("off and on")
-    if Path("/lab/server/plugins/SugarTabBeta.jar").exists():
+    if Path("/lab/server/plugins/SugarTab.jar").exists():
+        client.chat("/labp")
+        client.expect("Nothing before the list", lambda s: not s["list"])
         client.chat("/stsync 1")
         client.keys("Return")
-        server.wait("issued server command: /stsync 1", 8)
-        time.sleep(.5)
+        time.sleep(1)
         client.chat("/tabc")
         client.expect("Companion alias", lambda s: s["list"] == ["tabcommands"])
         client.picture("companion")
         steps.append("opt-in companion sync")
+        if Path("/lab/server/plugins/SugarTabProbe.jar").exists():
+            client.chat("/labp")
+            time.sleep(.5)
+            client.expect("A command without its permission stays hidden", lambda s: not s["list"])
+            time.sleep(1)  # the plugin answers once in two seconds
+            client.chat("/stsync 2")
+            client.keys("Return")
+            time.sleep(1)
+            client.chat("/labp")
+            server.say("op " + NAME)
+            client.expect("The open list has it after op", lambda s: s["list"] == ["labprivate"], 10)
+            client.picture("companion-op")
+            own = [name for name in ("version", "plugins", "give", "gamemode") if known(client, name)]
+            if "give" not in own and not json.loads(Path("/lab/plan.json").read_text())["server"].get("companion", "b").startswith("b"):
+                raise Wrong(f"The list lacks commands of the game, it has {own}")
+            server.say("deop " + NAME)
+            client.chat("/labp")
+            client.expect("It leaves again", lambda s: not s["list"], 10)
+            steps.append("a permission comes and goes, own commands: " + " ".join(own))
+
+
+def known(client, name):
+    client.chat("/" + name[:-1])
+    time.sleep(.3)
+    return name in client.state()["list"]
+
+
+def old_probe(jar, out, server):
+    classes = out / "probe"
+    classes.mkdir()
+    with zipfile.ZipFile(jar) as archive:
+        names = set(archive.namelist())
+    sources = ["OldCommands"]
+    if "org/bukkit/command/TabCompleter.class" in names:
+        sources.append("OldTab")
+    if "com/destroystokyo/paper/event/server/AsyncTabCompleteEvent.class" in names:
+        sources.append("OldAsyncTab")
+    for missing in {"OldTab", "OldAsyncTab"} - set(sources):  # never called there
+        (out / f"{missing}.java").write_text(f"package lab; final class {missing} {{ static void start(org.bukkit.plugin.java.JavaPlugin plugin) {{ }} }}")
+    files = [HERE / f"{name}.java" if name in sources else out / f"{name}.java" for name in ("OldCommands", "OldTab", "OldAsyncTab")]
+    subprocess.run(["javac", "--release", "8", "-proc:none", "-nowarn", "-Xlint:-options", "-cp", jar, "-d", classes, *files], check=True)
+    (classes / "plugin.yml").write_text("""name: SugarTabProbe
+version: '1'
+main: lab.OldCommands
+commands:
+  labwarp:
+    description: Visit a test warp
+    usage: /<command> <name> [player]
+    aliases: [labgo]
+  labasync:
+    description: Answered elsewhere
+  labsecret:
+    description: Has arguments that a plugin hides
+  labprivate:
+    description: Only with a permission
+    permission: lab.private
+permissions:
+  lab.private:
+    default: op
+""")
+    (server / "plugins").mkdir(exist_ok=True)
+    subprocess.run(["jar", "--create", "--file", server / "plugins/SugarTabProbe.jar", "-C", classes, "."], check=True)
+
+
+def companion(client, server, steps, version, permissions=False):
+    """The companion plugin on a server that can answer to Tab, 1.3.2 to 1.12.2."""
+    client.expect("The companion sent its commands", lambda s: s["tree"] == "true", 20)
+    client.chat("/labpr")
+    client.expect("A command without its permission stays hidden", lambda s: s["server"] == "true" and not s["list"])
+    client.chat("/labprivate ")
+    client.expect("Its arguments too", lambda s: s["server"] == "true" and not s["list"])
+    client.picture("private")
+    client.chat("/labwa")
+    client.expect("The description", lambda s: s["list"] == ["labwarp"] and s["tooltips"]["labwarp"] == "Visit a test warp" and s["server"] == "true")
+    client.picture("description")
+    client.keys("Tab")
+    client.type(" ")
+    client.expect("The usage and the plugin's own arguments", lambda s: s["list"] == ["harbor", "hill"] and any("<name> [player]" in line.replace("[<player>]", "[player]") for line in s["help"]))
+    client.picture("arguments")
+    client.chat("/labgo hi")
+    client.expect("An alias", lambda s: s["list"] == ["hill"])
+    client.keys("Tab")
+    start = len(server.lines)
+    client.keys("Return")
+    server.wait(r"\[lab\] labgo \[hill\]", 10, start)
+    steps.append("commands of the server, a description, a usage, arguments from a plugin")
+    if version == "1.12.2" and Path("/lab/server/cache").exists():
+        client.chat("/labasync ")
+        client.expect("Paper's own event", lambda s: s["list"] == ["async", "quick"] or s["list"] == ["quick", "async"])
+        client.chat("/labsecret ")
+        time.sleep(1)
+        client.expect("An event that hides", lambda s: not s["list"] and s["server"] == "true")
+        steps.append("AsyncTabCompleteEvent answers and hides")
+    client.chat("/gamem")
+    client.expect("No gamemode before op", lambda s: s["server"] == "true" and not s["list"])
+    if permissions:
+        for node in ("lab.private",):
+            client.chat("/labpr")
+            server.say(f"lp user {NAME} permission set {node} true")
+            client.expect("Granted", lambda s: s["list"] == ["labprivate"], 15)
+            server.say(f"lp user {NAME} permission set {node} false")
+            client.expect("Revoked", lambda s: not s["list"] and s["server"] == "true", 15)
+        steps.append("LuckPerms grants and revokes while the list is open")
+        client.chat("/gamem")
+    server.say("op " + NAME)
+    client.expect("The open list updates on op", lambda s: "gamemode" in s["list"], 15)
+    client.picture("op")
+    client.keys("Tab")
+    client.expect("Tab takes it", lambda s: s["text"].startswith("/gamemode"))
+    client.chat("/gamemode ")
+    client.expect("Arguments of a command of the game", lambda s: "creative" in s["list"])
+    client.picture("gamemode")
+    client.type(f"creative {NAME[:2]}")
+    client.expect("Names", lambda s: s["list"] == [NAME])
+    client.keys("Tab")
+    start = len(server.lines)
+    client.keys("Return")
+    server.wait(rf"{NAME}.*(gamemode creative|game mode)", 10, start)
+    steps.append("op while the list is open, and a finished command")
+    client.chat("/")
+    state = client.expect("The whole list", lambda s: len(s["list"]) > 12 and s["server"] == "true")
+    client.picture("all")
+    described = [name for name in state["list"] if state["tooltips"][name]]
+    steps.append(f"{len(described)} of the first {len(state['list'])} commands have a description")
+    client.chat("/gamem")
+    client.expect("Still there", lambda s: "gamemode" in s["list"] and s["server"] == "true")
+    server.say("deop " + NAME)
+    client.expect("Permission withdrawn while typing", lambda s: not s["list"] and s["server"] == "true", 15)
+    client.chat("/gamemode cr")
+    client.expect("Arguments hidden", lambda s: s["server"] == "true" and not s["list"])
+    client.picture("deop")
+    steps.append("deop while the list is open")
+    client.keys("Escape", "Escape")
 
 
 def install_probe(base, out, server):
@@ -625,6 +762,15 @@ def inside(plan):
             run(script, client, server, steps)
         elif plan["server"].get("native"):
             native(client, server, steps)
+        elif plan["server"].get("companion") == "1.3.1":
+            server.wait("only completes the commands of Minecraft itself", 1)
+            client.expect("Bukkit without plugin Tab support", lambda s: s["tree"] == "false")
+            server.say("op " + NAME)
+            time.sleep(1)
+            play(client, server, {"creative": rf"{NAME}.*(gamemode creative|game mode)"}, steps, "1.3.1")
+        elif plan["server"].get("companion") and not plan["server"].get("beta"):
+            companion(client, server, steps, plan["server"]["companion"], plan["server"].get("permissions"))
+            settings(client, steps)
         elif plan["server"].get("beta"):
             if plan["server"].get("permissions"):
                 client.chat("/stsync 2")
@@ -686,16 +832,22 @@ def main():
     parser.add_argument("--java", type=lambda p: Path(p).resolve(), help="a folder with another Java for the client")
     parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
-    parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
+    parser.add_argument("--companion", type=Path, help="jar of the companion plugin, for --bukkit or a Beta server")
+    parser.add_argument("--bukkit", type=lambda p: Path(p).resolve(), help="CraftBukkit, Spigot or Paper for this version instead of the vanilla server: a jar, or a folder with paper.jar and its cache")
+    parser.add_argument("--plugins", type=lambda p: Path(p).resolve(), help="a folder with more plugins for --bukkit")
     parser.add_argument("--menu", action="store_true", help="with Mod Menu, where it exists for an old version")
     parser.add_argument("--script", type=Path, help="Python that does something else with client and server, instead of the usual test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     if args.script:
         shutil.copyfile(args.script, args.out / "script.py")
-    mod = next(iter(sorted((parts.ROOT / "build/mods").glob(f"*+{args.loader}.jar"))), None)
-    if mod is None:
+    manifest = parts.ROOT / "build/release.json"
+    if not manifest.is_file():
         raise SystemExit("Build the mods first")
+    artifact = next(item for item in json.loads(manifest.read_text()) if item["loader"] == args.loader)
+    mod = parts.ROOT / "build/mods" / artifact["file"]
+    if not mod.is_file():
+        raise SystemExit(f"Missing {mod}. Build the mods first")
     server = args.out / "server"
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
@@ -711,6 +863,33 @@ def main():
             raise SystemExit("The fixture only tests 1.0–1.2.3 clients without plugins")
         shutil.copyfile(HERE / "early.py", server / "early.py")
         backend = dict(beta=True, fixture=args.version)
+    elif args.bukkit:
+        version = args.version if args.server == "vanilla" else args.server
+        if version not in parts.TARGETS or args.loader in parts.MODERN and version not in VERSIONS:
+            parser.error("For a modern client with --bukkit, provide an old version with --server")
+        if args.bukkit.is_dir():
+            shutil.copytree(args.bukkit / "cache", server / "cache")
+            shutil.copyfile(args.bukkit / "paper.jar", server / "server.jar")
+            api = next((args.bukkit / "cache").glob("patched_*.jar"))
+        else:
+            shutil.copyfile(args.bukkit, server / "server.jar")
+            api = args.bukkit
+        if args.plugins:
+            shutil.copytree(args.plugins, server / "plugins")
+        old_probe(api, args.out, server)
+        if args.companion:
+            shutil.copyfile(args.companion, server / "plugins/SugarTab.jar")
+        with (server / "server.properties").open("a") as settings:
+            settings.write("allow-nether=false\n")
+        if version == "b1.7.3":  # Project Poseidon asks the internet for players without it
+            (server / "poseidon.yml").write_text("config-version: 5\nsettings:\n  uuid-fetcher:\n    always-use-graceful-uuids:\n      enabled: true\n")
+        backend = dict(java=["/java8/bin/java", "-Djline.terminal=jline.UnsupportedTerminal", "-DIReallyKnowWhatIAmDoingISwear=true"], jar="server.jar", beta="beta" in parts.TARGETS[version]["layers"],
+                       companion=args.companion and version, permissions=bool(args.permissions))
+        if backend["beta"] and args.permissions:
+            backend["command"] = ["tabcommands", "sugartab.command.stsync"]
+            backend["java"][0] = os.environ["JAVA_HOME"] + "/bin/java"
+        if version.startswith(("1.3", "1.4", "1.5", "1.6", "1.7")):
+            backend["classic"] = version
     elif args.version.startswith("b") and args.permissions and not args.companion:
         base = Path(args.server)
         for directory in ("mods", "libs"):
@@ -739,7 +918,7 @@ def main():
         shutil.copyfile(args.server, server / "server.jar")
         if args.companion:
             (server / "plugins").mkdir()
-            shutil.copyfile(args.companion, server / "plugins/SugarTabBeta.jar")
+            shutil.copyfile(args.companion, server / "plugins/SugarTab.jar")
         if args.permissions:
             shutil.copytree(args.permissions, server / "plugins", dirs_exist_ok=True)
             (server / "plugins/LuckPerms/commands.properties").write_text("synthetic-command-permissions=true\ncommand.stsync=auto\n")
@@ -747,7 +926,7 @@ def main():
         with (server / "server.properties").open("a") as settings:
             settings.write("allow-nether=false\n")
         java = os.environ["JAVA_HOME"] + "/bin/java" if args.permissions else "/java8/bin/java"
-        backend = dict(java=[java], jar="server.jar", beta=True, permissions=bool(args.permissions), command=["tabcommands", "sugartabbeta.command.stsync"])
+        backend = dict(java=[java], jar="server.jar", beta=True, permissions=bool(args.permissions), command=["tabcommands", "sugartab.command.stsync"])
     elif args.server == "vanilla":
         backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.version)))
         if "beta" in parts.TARGETS[args.version]["layers"]:

@@ -2,16 +2,36 @@ plugins {
     id 'java'
 }
 
-dependencies {
-    compileOnly files(providers.gradleProperty('poseidonApi').get())
+repositories {
+    maven {
+        url = 'https://repo.papermc.io/repository/maven-public/'
+        content { includeGroupAndSubgroups 'com.destroystokyo.paper'; includeGroupAndSubgroups 'net.md-5' }
+    }
+    mavenCentral()
 }
 
-tasks.named('compileJava') {
-    options.release = 8
-    options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
+dependencies {
+    // The newest server it is for. Old covers what Beta 1.7.3 has in another way
+    compileOnly 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    compileOnly project(':core')
+    testImplementation project(':core')
+    testImplementation 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll('-proc:none', '-Xlint:all,-options,-serial,-classfile,-processing')
+}
+
+test {
+    useJUnitPlatform()
+}
+
 // It has releases of its own, players don't need a new mod when only the plugin changes
-def pluginVersion = '1.0.1'
+def pluginVersion = '1.1.0'
 
 tasks.named('processResources') {
     inputs.property('version', pluginVersion)
@@ -21,4 +41,5 @@ tasks.named('jar') { // next to the mods, with a name like theirs
     destinationDirectory = rootProject.layout.buildDirectory.dir('mods')
     archiveFileName = "sugartab-$pluginVersion+bukkit.jar"
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_sugartab' } }
+    from(project(':core').sourceSets.main.output) { include 'codes/castled/sugartab/protocol/In.class', 'codes/castled/sugartab/protocol/Out.class' }
 }

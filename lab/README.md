@@ -12,4 +12,6 @@ Build the mods first. Without `--server` the client joins the vanilla server of 
 - `--alone` starts such a client without any other mod.
 - `--menu` adds the list of mods for old versions, from [menus.json](menus.json), and opens the settings there. New clients always do that. Together with `--boot-only` it needs no server.
 - `--script steps.py` does something else instead. It can use `client` and `server` as the functions in play.py do.
+- `--bukkit /path/to/craftbukkit.jar --companion build/mods/sugartab-1.1.0+bukkit.jar` runs the companion checks. Spigot uses the same form. For Paper, give a directory with `paper.jar` and the populated `cache` containing its patched server jar. A modern client also needs the target version, for example `--server 1.12.2`. The lab compiles the test commands against that server's API.
+- `--plugins /path/to/plugins` copies an additional plugin set into the disposable Bukkit server. For a server with LuckPerms, add `--permissions` to test live grants and revocations.
 - `--server fixture` replaces the server of 1.0 to 1.2.3 with a small [test peer](early.py), for work without the archive.

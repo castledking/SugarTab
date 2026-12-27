@@ -1,4 +1,4 @@
-package codes.castled.sugartab.beta;
+package codes.castled.sugartab.bukkit;
 
 import java.io.File;
 import java.io.IOException;
@@ -16,14 +16,12 @@ import java.util.TreeSet;
 import java.util.logging.Level;
 import org.bukkit.World;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
-/** No server internals or new packets. Only shows what a permission allows or the owner has listed. */
-public final class BetaCommands extends JavaPlugin {
+/** Up to 1.2.5: lines in the chat with names of commands, for who asks. Only shows what a permission allows or the owner has listed. */
+final class ChatList {
     // Bukkit breaks chat at 320 pixels, and no character of a label is wider than 6. A broken line can't be read back.
     private static final int LINE = 53;
     // SugarTab doesn't take more
@@ -32,26 +30,60 @@ public final class BetaCommands extends JavaPlugin {
     // The client listens for a minute. Stop a bit earlier, or late lines would show up in its chat.
     private static final int LIVE_SECONDS = 57;
 
+    private final SugarTabPlugin plugin;
     private final Map<String, Request> requests = new HashMap<String, Request>();
     private List<String> entries = Collections.emptyList();
 
-    @Override
-    public void onEnable() {
-        final File file = new File(getDataFolder(), "commands.txt");
-        if (file.exists()) read(file);
-        else getServer().getScheduler().scheduleSyncDelayedTask(this, new Runnable() { // the other plugins are ready by then
+    ChatList(SugarTabPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    void start() {
+        final File file = new File(this.plugin.getDataFolder(), "commands.txt");
+        if (!file.exists()) this.move(new File(this.plugin.getDataFolder().getParentFile(), "SugarTabBeta/commands.txt"), file);
+        if (file.exists()) this.read(file);
+        else this.plugin.getServer().getScheduler().scheduleSyncDelayedTask(this.plugin, new Runnable() { // the other plugins are ready by then
             @Override
             public void run() {
                 write(file);
                 read(file);
             }
         });
-        getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
+        this.plugin.getServer().getScheduler().scheduleSyncRepeatingTask(this.plugin, new Runnable() {
             @Override
             public void run() {
                 refresh();
             }
         }, 20, 20);
+    }
+
+    void stop() {
+        this.requests.clear();
+    }
+
+    void asked(Player player, boolean live) {
+        long now = System.nanoTime();
+        Request previous = this.requests.get(player.getName());
+        if (previous != null && now - previous.start < 2_000_000_000L) return;
+        Request request = new Request(player, now, live);
+        this.requests.put(player.getName(), request);
+        request.answer(this.labels(player));
+    }
+
+    /** The plugin was called SugarTabBeta in 1.0.0 and 1.0.1. */
+    private void move(File old, File file) {
+        if (!old.exists()) return;
+        try {
+            List<String> lines = new ArrayList<String>();
+            for (String line : Files.readAllLines(old.toPath(), StandardCharsets.UTF_8)) {
+                lines.add(line.replaceFirst("^(\\s*#?\\s*\\S+\\s+)SugarTabBeta(\\s+\\S+\\s*)$", "$1SugarTab$2"));
+            }
+            Files.createDirectories(file.getParentFile().toPath());
+            Files.write(file.toPath(), lines, StandardCharsets.UTF_8);
+            this.plugin.getServer().getLogger().info("[SugarTab] Copied " + old + " to " + file);
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to copy " + old, e);
+        }
     }
 
     private void read(File file) {
@@ -71,15 +103,15 @@ public final class BetaCommands extends JavaPlugin {
             "auto",
             "",
             "# Other commands: name, plugin, and the permission a player needs to see it. * is for everyone",
-            "stsync SugarTabBeta *",
-            "tabcommands SugarTabBeta *"));
+            "stsync SugarTab *",
+            "tabcommands SugarTab *"));
         Collection<String> others = new TreeSet<String>();
-        for (Plugin plugin : getServer().getPluginManager().getPlugins()) {
-            if (plugin == this) continue;
-            for (String name : names(plugin)) {
-                PluginCommand target = getServer().getPluginCommand(name);
-                if (target != null && target.getPlugin() == plugin && isEmpty(target.getPermission()) && name.matches(LABEL)) {
-                    others.add("# " + name + " " + plugin.getDescription().getName() + " *");
+        for (Plugin other : this.plugin.getServer().getPluginManager().getPlugins()) {
+            if (other == this.plugin) continue;
+            for (String name : Old.commands(other)) {
+                PluginCommand target = this.plugin.getServer().getPluginCommand(name);
+                if (target != null && target.getPlugin() == other && isEmpty(target.getPermission()) && name.matches(LABEL)) {
+                    others.add("# " + name + " " + other.getDescription().getName() + " *");
                 }
             }
         }
@@ -89,34 +121,16 @@ public final class BetaCommands extends JavaPlugin {
             lines.addAll(others);
         }
         try {
-            Files.createDirectories(getDataFolder().toPath());
+            Files.createDirectories(file.getParentFile().toPath());
             Files.write(file.toPath(), lines, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new IllegalStateException("Unable to write " + file, e);
         }
     }
 
-    @Override
-    public void onDisable() {
-        this.requests.clear();
-    }
-
-    @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player) || args.length != 1 || !args[0].matches("[12]")) return false;
-        Player player = (Player) sender;
-        long now = System.nanoTime();
-        Request previous = this.requests.get(player.getName());
-        if (previous != null && now - previous.start < 2_000_000_000L) return true;
-        Request request = new Request(player, now, "2".equals(args[0]));
-        this.requests.put(player.getName(), request);
-        request.answer(labels(player));
-        return true;
-    }
-
     private void refresh() {
         if (this.requests.isEmpty()) return;
-        List<Player> online = Arrays.asList(getServer().getOnlinePlayers());
+        List<Player> online = Old.online(this.plugin.getServer());
         long now = System.nanoTime();
         for (Iterator<Request> all = this.requests.values().iterator(); all.hasNext();) {
             Request request = all.next();
@@ -126,9 +140,9 @@ public final class BetaCommands extends JavaPlugin {
                 all.remove();
             } else if (request.live) {
                 try {
-                    request.answer(labels(request.player));
+                    request.answer(this.labels(request.player));
                 } catch (RuntimeException e) {
-                    getServer().getLogger().log(Level.WARNING, "[SugarTabBeta] Stopped updating " + request.player.getName(), e);
+                    this.plugin.getServer().getLogger().log(Level.WARNING, "[SugarTab] Stopped updating " + request.player.getName(), e);
                     all.remove();
                 }
             }
@@ -147,49 +161,41 @@ public final class BetaCommands extends JavaPlugin {
         for (String raw : this.entries) {
             String[] fields = raw.trim().split("\\s+");
             if (fields.length == 1 && "auto".equals(fields[0])) {
-                addPermitted(player, labels);
+                this.addPermitted(player, labels);
                 continue;
             }
             if (fields.length != 3) continue;
-            PluginCommand target = getServer().getPluginCommand(fields[0]);
+            PluginCommand target = this.plugin.getServer().getPluginCommand(fields[0]);
             if (target == null || !target.getPlugin().getDescription().getName().equals(fields[1])) continue;
             if (!"*".equals(fields[2]) && !player.hasPermission(fields[2])) continue;
-            add(player, labels, fields[0], target);
+            if (isEmpty(target.getPermission()) || Old.permits(player, target)) add(labels, fields[0], target);
         }
         return labels;
     }
 
     /** Commands without a permission may have rules only their plugin knows, so those need a line of their own. */
     private void addPermitted(Player player, Collection<String> labels) {
-        for (Plugin plugin : getServer().getPluginManager().getPlugins()) {
-            for (String name : names(plugin)) {
-                PluginCommand target = getServer().getPluginCommand(name);
-                if (target == null || target.getPlugin() != plugin || isEmpty(target.getPermission())) continue;
-                add(player, labels, name, target);
+        for (Plugin other : this.plugin.getServer().getPluginManager().getPlugins()) {
+            for (String name : Old.commands(other)) {
+                PluginCommand target = this.plugin.getServer().getPluginCommand(name);
+                if (target == null || target.getPlugin() != other || !Old.permits(player, target)) continue;
+                add(labels, name, target);
                 for (String alias : target.getAliases()) {
-                    if (getServer().getPluginCommand(alias) == target) add(player, labels, alias, target);
+                    if (this.plugin.getServer().getPluginCommand(alias) == target) add(labels, alias, target);
                 }
             }
         }
-    }
-
-    private static Collection<String> names(Plugin plugin) {
-        Collection<String> names = new ArrayList<String>();
-        Object commands = plugin.getDescription().getCommands();
-        if (commands instanceof Map) {
-            for (Object name : ((Map<?, ?>) commands).keySet()) names.add(String.valueOf(name));
+        for (Map.Entry<String, Command> own : Old.allCommands(this.plugin.getServer()).entrySet()) { // like /version, and since 1.0 also /give
+            if (!(own.getValue() instanceof PluginCommand) && own.getKey().matches(LABEL) && Old.permits(player, own.getValue())) labels.add(own.getKey());
         }
-        return names;
     }
 
     private static boolean isEmpty(String permission) {
         return permission == null || permission.isEmpty();
     }
 
-    private static void add(Player player, Collection<String> labels, String label, PluginCommand target) {
-        String permission = target.getPermission();
-        if (label.matches(LABEL) && target.isRegistered() && target.getPlugin().isEnabled()
-            && (isEmpty(permission) || player.hasPermission(permission))) labels.add(label);
+    private static void add(Collection<String> labels, String label, PluginCommand target) {
+        if (label.matches(LABEL) && target.isRegistered() && target.getPlugin().isEnabled()) labels.add(label);
     }
 
     private static final class Request {
