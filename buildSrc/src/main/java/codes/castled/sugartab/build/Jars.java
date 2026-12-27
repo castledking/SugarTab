@@ -21,6 +21,11 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
 
 /** Reads, changes and writes jars. The same input always gives the same bytes. */
 final class Jars {
@@ -97,6 +102,24 @@ final class Jars {
             remapper.finish();
         }
         return classes;
+    }
+
+    /** FML before 1.7.10 can't read classes for Java 8, but has no problem with one that uses nothing which only these have. */
+    static byte[] java7(byte[] type) throws IOException {
+        ClassNode node = new ClassNode();
+        new ClassReader(type).accept(node, ClassReader.SKIP_DEBUG);
+        for (MethodNode method : node.methods) {
+            boolean wrong = (node.access & Opcodes.ACC_INTERFACE) != 0 && (method.access & Opcodes.ACC_ABSTRACT) == 0;
+            for (AbstractInsnNode instruction : method.instructions) {
+                wrong |= instruction instanceof InvokeDynamicInsnNode || instruction instanceof MethodInsnNode call && call.itf && call.getOpcode() != Opcodes.INVOKEINTERFACE;
+            }
+            if (wrong) {
+                throw new IOException(node.name + "." + method.name + " needs the class format of Java 8");
+            }
+        }
+        type[6] = 0;
+        type[7] = Opcodes.V1_7;
+        return type;
     }
 
     /** Makes everything public, so the compiler lets the adapters use it. The finished mods ask the loader for the same. */

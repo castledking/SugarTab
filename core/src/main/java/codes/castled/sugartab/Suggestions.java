@@ -3,6 +3,7 @@ package codes.castled.sugartab;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -97,9 +98,12 @@ public final class Suggestions {
 
     /** In the order in which the game shows names. */
     static void sort(List<String> names) {
-        Collections.sort(names, (a, b) -> {
-            int order = a.toLowerCase(Locale.ROOT).compareTo(b.toLowerCase(Locale.ROOT));
-            return order != 0 ? order : a.compareTo(b);
+        Collections.sort(names, new Comparator<String>() {
+            @Override
+            public int compare(String a, String b) {
+                int order = a.toLowerCase(Locale.ROOT).compareTo(b.toLowerCase(Locale.ROOT));
+                return order != 0 ? order : a.compareTo(b);
+            }
         });
     }
 }

@@ -27,10 +27,17 @@ import org.gradle.api.tasks.Internal;
 import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputFile;
 import org.gradle.api.tasks.TaskAction;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 
 /**
  * Makes the part of a mod for one version of the game. Gives the compiled classes the names that the loader has while
@@ -40,8 +47,9 @@ import org.objectweb.asm.tree.MethodNode;
 @org.gradle.work.DisableCachingByDefault(because = "Fast enough")
 public abstract class PackTask extends DefaultTask {
     static final String ACCESS_FORGE = "META-INF/sugartab_at.cfg", ACCESS_FABRIC = "sugartab.accesswidener", MIXINS = "sugartab.mixins.json";
+    private static final String REACH = "codes/castled/sugartab/client/Reach";
 
-    /** ornithe, legacy-fabric, babric or forge. */
+    /** ornithe, quilt, legacy-fabric, babric or forge. */
     @Input
     public abstract Property<String> getLoader();
 
@@ -52,6 +60,10 @@ public abstract class PackTask extends DefaultTask {
     @Input
     @Optional
     public abstract Property<String> getNames();
+
+    /** The loader can't make anything public, so the code goes through its class Reach instead. */
+    @Input
+    public abstract Property<Boolean> getReach();
 
     @Input
     public abstract ListProperty<String> getMixins();
@@ -83,7 +95,7 @@ public abstract class PackTask extends DefaultTask {
 
     /** From the names in the original game to those of a loader. */
     static Names target(Downloads downloads, String loader, String feather, String url) throws IOException {
-        if (loader.equals("ornithe")) {
+        if (url == null && !loader.equals("forge")) { // Ornithe's names, for Quilt too
             Path file = downloads.get(GameTask.featherUrl(feather));
             try {
                 return Names.tiny(file, "official", "intermediary");
@@ -91,10 +103,10 @@ public abstract class PackTask extends DefaultTask {
                 return Names.tiny(file, "clientOfficial", "intermediary");
             }
         }
-        Path file = downloads.get(url);
         if (loader.equals("forge")) {
-            return Names.srg(file);
+            return url == null ? null : Names.srg(downloads.get(url)); // it kept the original names until 1.4.7
         }
+        Path file = downloads.get(url);
         try {
             return Names.tiny(file, "official", "intermediary");
         } catch (IOException e) {
@@ -108,7 +120,10 @@ public abstract class PackTask extends DefaultTask {
         Path game = this.getGame().get().getAsFile().toPath(), compiled = this.getCompiled().get().getAsFile().toPath();
         boolean forge = this.getLoader().get().equals("forge");
         Names official = target(downloads, this.getLoader().get(), this.getFeather().get(), this.getNames().getOrNull());
-        Names names = GameTask.feather(downloads.get(GameTask.featherUrl(this.getFeather().get()))).reversed().then(official);
+        Names names = GameTask.feather(downloads.get(GameTask.featherUrl(this.getFeather().get()))).reversed();
+        if (official != null) {
+            names = names.then(official);
+        }
 
         List<Path> classpath = new ArrayList<>(List.of(game.resolve("named.jar")));
         try (var libraries = Files.list(game.resolve("libraries"))) {
@@ -121,11 +136,13 @@ public abstract class PackTask extends DefaultTask {
         Types before = Types.of(compiled), named = Types.of(game.resolve("named.jar")), after = new Types();
         after.add(files);
         Types real = new Types();
-        real.add(Jars.remap(game.resolve("official.jar"), classpath.subList(1, classpath.size()), official, false));
+        real.add(official == null ? Jars.read(game.resolve("official.jar"), ".class") : Jars.remap(game.resolve("official.jar"), classpath.subList(1, classpath.size()), official, false));
         this.check(before, named, after, real, files.keySet());
         TreeSet<String> access = access(after, real, forge, List.copyOf(files.keySet()));
 
-        if (forge) {
+        if (this.getReach().get()) {
+            reach(files, access);
+        } else if (forge) {
             files.put(ACCESS_FORGE, text(access));
         } else {
             access.add("accessWidener v2 intermediary"); // sorts before "accessible"
@@ -142,6 +159,40 @@ public abstract class PackTask extends DefaultTask {
             files.put(MIXINS, json(mixins));
         }
         Jars.write(this.getOutput().get().getAsFile().toPath(), files);
+    }
+
+    /** Changes the code that reads these fields. */
+    private static void reach(Map<String, byte[]> files, TreeSet<String> access) {
+        TreeSet<String> left = new TreeSet<>(access);
+        files.replaceAll((file, bytes) -> {
+            ClassNode type = new ClassNode();
+            new ClassReader(bytes).accept(type, 0);
+            for (MethodNode method : type.methods) {
+                for (AbstractInsnNode instruction : method.instructions.toArray()) {
+                    if (instruction.getOpcode() == Opcodes.GETFIELD && instruction instanceof FieldInsnNode field && access.contains("public " + field.owner.replace('/', '.') + " " + field.name)) {
+                        left.remove("public " + field.owner.replace('/', '.') + " " + field.name);
+                        boolean number = field.desc.equals("I");
+                        if (!number && !field.desc.startsWith("L")) {
+                            throw new GradleException("Reach has nothing for " + field.desc);
+                        }
+                        method.instructions.insertBefore(instruction, new LdcInsnNode(field.owner.replace('/', '.')));
+                        method.instructions.insertBefore(instruction, new LdcInsnNode(field.name));
+                        method.instructions.insertBefore(instruction, new MethodInsnNode(Opcodes.INVOKESTATIC, REACH, number ? "number" : "object",
+                                "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)" + (number ? "I" : "Ljava/lang/Object;")));
+                        if (!number) {
+                            method.instructions.insertBefore(instruction, new TypeInsnNode(Opcodes.CHECKCAST, org.objectweb.asm.Type.getType(field.desc).getInternalName()));
+                        }
+                        method.instructions.remove(instruction);
+                    }
+                }
+            }
+            ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            type.accept(writer);
+            return writer.toByteArray();
+        });
+        if (!left.isEmpty()) {
+            throw new GradleException("Reach only reads fields, and can't help with " + left);
+        }
     }
 
     static byte[] json(JsonElement json) {

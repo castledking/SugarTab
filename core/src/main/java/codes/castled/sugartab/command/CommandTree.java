@@ -113,8 +113,11 @@ public final class CommandTree {
         for (Node child : node.children) {
             next.add(child.toString());
         }
-        String all = String.join("|", next);
-        return own + " " + (node.executable ? "[" + all + "]" : next.size() == 1 ? all : "(" + all + ")");
+        StringBuilder all = new StringBuilder();
+        for (String text : next) {
+            all.append(all.length() == 0 ? "" : "|").append(text);
+        }
+        return own + " " + (node.executable ? "[" + all + "]" : next.size() == 1 ? all.toString() : "(" + all + ")");
     }
 
     /** The literals that can come after these nodes and start with what was typed. */

@@ -51,8 +51,9 @@ def joined = targets.values().collectMany { it.loaders.keySet() }.unique().colle
 }
 def describe = tasks.register('describeRelease', DescribeRelease) {
     it.modVersion = modVersion
+    // Where the loader itself needs a repair by hand first (docs/compatibility.md), the mod works, but nobody should expect it.
     joined.keySet().each { String loader ->
-        gameVersions.put(loader, targets.findAll { it.value.loaders[loader] != null && !it.value.loaders[loader].compileOnly }.keySet().toList())
+        gameVersions.put(loader, targets.findAll { it.value.loaders[loader] != null && !it.value.loaders[loader].byHand }.keySet().toList())
     }
     gameVersions.put('bukkit', ['b1.7.3']) // the companion in beta-server
     output = rootProject.layout.buildDirectory.file('release.json')
@@ -74,7 +75,10 @@ targets.each { String version, Map target ->
     }
     def compile = { String name, List<String> layers, Object more ->
         tasks.register("compile_${version}_$name", JavaCompile) {
-            source = files(layers.collect { "src/$it" }).asFileTree.matching { include '**/*.java' }
+            source = files(layers.collect { "src/$it" }).asFileTree.matching {
+                include '**/*.java'
+                if (name == 'forge') exclude '**/mixin/**'
+            }
             source(versionSource.flatMap { it.output })
             classpath = files(game.map { it.output.file('open.jar') }, fileTree(game.flatMap { it.output.dir('libraries') }), configurations.core, more)
             destinationDirectory = layout.buildDirectory.dir("classes/$version/$name")
@@ -91,7 +95,7 @@ targets.each { String version, Map target ->
     }
     def fabric = target.loaders.keySet().any { it != 'forge' } ? compile('fabric', target.layers + ['fabric'] + (target.fabricLayers ?: []), configurations.mixin) : null
     target.loaders.each { String loader, Map options ->
-        def api = loader != 'forge' ? null : tasks.register("api_${version}_forge", ApiTask) {
+        def api = options.api == null ? null : tasks.register("api_${version}_forge", ApiTask) {
             forge = options.api
             feather = target.feather
             it.game = game.flatMap { it.output }
@@ -100,14 +104,15 @@ targets.each { String version, Map target ->
             it.addToLock = addToLock
             output = layout.buildDirectory.file("apis/forge-${version}.jar")
         }
-        def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + options.layers, files(api.flatMap { it.output }))
+        def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + options.layers, api == null ? [] : files(api.flatMap { it.output }))
         def part = tasks.register("part_${version}_$loader", PackTask) {
             it.loader = loader
             feather = target.feather
             names = options.names
+            reach = options.reach ?: false
             mixins = target.mixins ?: ['MinecraftMixin']
             it.game = game.flatMap { it.output }
-            it.api.from(api == null ? configurations.mixin : files(api.flatMap { it.output }))
+            it.api.from(api != null ? files(api.flatMap { it.output }) : loader == 'forge' ? [] : configurations.mixin)
             it.compiled = compiled.flatMap { it.destinationDirectory }
             it.core.from(configurations.core)
             cache = cacheFolder
@@ -115,33 +120,31 @@ targets.each { String version, Map target ->
             it.addToLock = addToLock
             output = layout.buildDirectory.file("parts/$loader/${version}.jar")
         }
-        if (options.compileOnly) {
-            mods.configure { dependsOn part } // still exercises the remapper, but no mod has it
-        } else {
-            joined[loader].configure {
-                parts.from(part.flatMap { it.output })
-                gameVersions.put(version, target.versions ?: [version])
-            }
+        joined[loader].configure {
+            parts.from(part.flatMap { it.output })
+            gameVersions.put(version, target.versions ?: [version])
         }
     }
 }
 
-// The classes with @Mod use nothing of the game, so there is only one for each generation of FML
-['1.7.10': 'forge-mod-1.7', '1.12.2': 'forge-mod'].each { String version, String folder ->
-    def compiled = tasks.register("compile_$folder", JavaCompile) {
-        source = fileTree("src/$folder")
-        source(fileTree('src/forge-mod') { include '**/ForgeVersions.java' })
-        classpath = files(tasks.named("api_${version}_forge", ApiTask).flatMap { it.output }, configurations.core)
-        destinationDirectory = layout.buildDirectory.dir("classes/$folder")
+// The classes with @Mod use nothing of the game, so there is only one for each generation of FML.
+def modClasses = { String name, Object more ->
+    tasks.register("compile_$name", JavaCompile) {
+        source = fileTree("src/$name")
+        classpath = files(more, configurations.core)
+        destinationDirectory = layout.buildDirectory.dir("classes/$name")
         sourceCompatibility = targetCompatibility = '8'
         options.release = 8
         options.encoding = 'UTF-8'
         options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
     }
-    joined.forge.configure { common.from(compiled.flatMap { it.destinationDirectory }) }
 }
+def newMod = modClasses('forge-mod', tasks.named('api_1.12.2_forge', ApiTask).flatMap { it.output })
+def oldMod = modClasses('forge-mod-fml', files(modClasses('fml-api', []), newMod))
+def oldestMod = modClasses('modloader-mod', files(tasks.named('api_1.2.5_forge', ApiTask).flatMap { it.output }, tasks.named('game_1.2.5', GameTask).map { it.output.file('open.jar') }))
+joined.forge.configure { common.from([newMod, oldMod, oldestMod].collect { it.flatMap { it.destinationDirectory } }) }
 
-/** What the release has, for release/modrinth.py. Only lists versions that are in the jars. */
+/** What the release has, for the scripts in release. */
 abstract class DescribeRelease extends DefaultTask {
     @Input abstract Property<String> getModVersion()
     @Input abstract MapProperty<String, List<String>> getGameVersions()

@@ -5,6 +5,7 @@ import codes.castled.sugartab.command.ParsedCommand;
 import codes.castled.sugartab.protocol.Protocol;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -93,10 +94,16 @@ public final class Chat {
         this.basis = basis;
         this.fromServer = fromServer;
         String typed = basis.substring(Math.min(suggestions.start, basis.length()));
-        if (!typed.isEmpty() && suggestions.list.stream().anyMatch(entry -> entry.text.equals(typed))) {
-            List<Suggestion> others = new ArrayList<Suggestion>(suggestions.list);
-            others.removeIf(entry -> entry.text.equals(typed));
-            suggestions = new Suggestions(suggestions.start, suggestions.end, others);
+        if (!typed.isEmpty()) {
+            List<Suggestion> others = new ArrayList<Suggestion>();
+            for (Suggestion entry : suggestions.list) {
+                if (!entry.text.equals(typed)) {
+                    others.add(entry);
+                }
+            }
+            if (others.size() < suggestions.list.size()) {
+                suggestions = new Suggestions(suggestions.start, suggestions.end, others);
+            }
         }
         this.popup.set(suggestions, this.config().whileTyping && !this.hidden);
     }
@@ -131,7 +138,12 @@ public final class Chat {
             }
         }
         if (list.size() > suggestions.list.size()) {
-            Collections.sort(list, (a, b) -> a.text.compareToIgnoreCase(b.text));
+            Collections.sort(list, new Comparator<Suggestion>() {
+                @Override
+                public int compare(Suggestion a, Suggestion b) {
+                    return a.text.compareToIgnoreCase(b.text);
+                }
+            });
         }
         return new Suggestions(suggestions.start, suggestions.end, list);
     }

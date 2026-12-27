@@ -50,7 +50,7 @@ public abstract class ApiTask extends DefaultTask {
             libraries.forEach(classpath::add);
         }
         Map<String, byte[]> forge = Jars.remap(downloads.get(this.getForge().get()), classpath, names, false);
-        forge.keySet().removeIf(name -> !name.startsWith("net/minecraftforge/") && !name.startsWith("cpw/"));
+        forge.keySet().removeIf(name -> !name.startsWith("net/minecraftforge/") && !name.startsWith("cpw/") && !name.equals("BaseMod.class") && !name.equals("ModLoader.class"));
         Jars.write(this.getOutput().get().getAsFile().toPath(), forge);
     }
 }

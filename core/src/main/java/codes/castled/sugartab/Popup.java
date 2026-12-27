@@ -47,7 +47,8 @@ final class Popup {
 
     /** Goes up or down, and around at both ends. */
     void move(int by) {
-        this.selected = Math.floorMod(this.selected + by, this.suggestions.list.size());
+        int size = this.suggestions.list.size();
+        this.selected = ((this.selected + by) % size + size) % size;
         this.reveal();
     }
 

@@ -2,6 +2,7 @@ package codes.castled.sugartab.build;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.zip.ZipFile;
 import net.fabricmc.tinyremapper.IMappingProvider;
 import org.objectweb.asm.commons.Remapper;
+import org.tukaani.xz.LZMAInputStream;
 
 /** What classes and their members are called in one set of names, by what they are called in another one. */
 final class Names {
@@ -60,10 +62,16 @@ final class Names {
         return names;
     }
 
-    /** From MCP's joined.srg. */
+    /** From MCP's joined.srg, or from a Forge of the time when it came packed inside. */
     static Names srg(Path zip) throws IOException {
+        List<String> lines;
+        try (ZipFile file = new ZipFile(zip.toFile())) {
+            var packed = file.stream().filter(entry -> entry.getName().startsWith("deobfuscation_data")).findAny();
+            InputStream in = packed.isPresent() ? new LZMAInputStream(file.getInputStream(packed.get())) : file.getInputStream(file.getEntry("joined.srg"));
+            lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8)).lines().toList();
+        }
         Names names = new Names();
-        for (String line : lines(zip, "joined.srg")) {
+        for (String line : lines) {
             String[] parts = line.split(" ");
             if (parts[0].equals("CL:")) {
                 names.classes.put(parts[1], parts[2]);

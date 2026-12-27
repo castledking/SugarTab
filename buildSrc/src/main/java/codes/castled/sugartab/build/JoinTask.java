@@ -6,6 +6,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -39,7 +40,7 @@ public abstract class JoinTask extends DefaultTask {
     private static final String DESCRIPTION = "The command completion of modern Minecraft", HOMEPAGE = "https://modrinth.com/mod/sugartab";
     private static final String CLIENT = "codes/castled/sugartab/client/";
 
-    /** ornithe, legacy-fabric, babric or forge. */
+    /** ornithe, quilt, legacy-fabric, babric or forge. */
     @Input
     public abstract Property<String> getLoader();
 
@@ -81,13 +82,15 @@ public abstract class JoinTask extends DefaultTask {
         }
         if (this.getLoader().get().equals("forge")) {
             this.forge(parts, files);
+        } else if (this.getLoader().get().equals("quilt")) {
+            this.quilt(parts, files);
         } else {
             this.fabric(parts, files);
         }
         Jars.write(this.getOutput().get().getAsFile().toPath(), files);
     }
 
-    private void forge(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) {
+    private void forge(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) throws IOException {
         TreeSet<String> access = new TreeSet<>();
         parts.forEach((version, part) -> {
             String folder = CLIENT + "v" + version.replace('.', '_') + "/";
@@ -97,7 +100,10 @@ public abstract class JoinTask extends DefaultTask {
                     return name.startsWith(CLIENT) ? folder + name.substring(CLIENT.length()) : name;
                 }
             };
-            access.addAll(new String(part.remove(PackTask.ACCESS_FORGE), StandardCharsets.UTF_8).lines().toList());
+            byte[] lines = part.remove(PackTask.ACCESS_FORGE);
+            if (lines != null) {
+                access.addAll(new String(lines, StandardCharsets.UTF_8).lines().toList());
+            }
             part.forEach((name, bytes) -> {
                 ClassWriter writer = new ClassWriter(0);
                 new ClassReader(bytes).accept(new ClassRemapper(writer, remapper), 0);
@@ -107,6 +113,11 @@ public abstract class JoinTask extends DefaultTask {
                 throw new GradleException("SugarTabForge has nothing to start on " + version);
             }
         });
+        for (Map.Entry<String, byte[]> file : files.entrySet()) {
+            if (file.getKey().endsWith(".class")) {
+                file.setValue(Jars.java7(file.getValue()));
+            }
+        }
         files.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\r\nFMLAT: sugartab_at.cfg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
         files.put(PackTask.ACCESS_FORGE, PackTask.text(access)); // members have a number that no version gives to another one
         JsonObject info = new JsonObject();
@@ -120,6 +131,70 @@ public abstract class JoinTask extends DefaultTask {
         JsonArray list = new JsonArray();
         list.add(info);
         files.put("mcmod.info", PackTask.json(list));
+        JsonObject pack = new JsonObject(), resources = new JsonObject(); // 1.6 warns about mods without this file
+        pack.addProperty("pack_format", 1);
+        pack.addProperty("description", "SugarTab");
+        resources.add("pack", pack);
+        files.put("pack.mcmeta", PackTask.json(resources));
+    }
+
+    /** In Quilt's own format, so that nobody can put this into Fabric Loader, or the one for Ornithe next to it. */
+    private void quilt(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) throws IOException {
+        List<String> jars = new ArrayList<>();
+        for (Map.Entry<String, Map<String, byte[]>> part : parts.entrySet()) {
+            JsonObject depends = new JsonObject();
+            depends.addProperty("id", "minecraft");
+            depends.add("versions", PackTask.array(this.getGameVersions().get().get(part.getKey()).stream().map(version -> "=" + version).toList()));
+            JsonObject loader = this.quiltLoader("sugartab-client", this.getModVersion().get() + ".mc" + part.getKey().replace('_', '-'), "SugarTab for " + part.getKey(), depends);
+            loader.addProperty("load_type", "if_possible");
+            JsonObject mod = quiltMod(loader), menu = new JsonObject();
+            mod.addProperty("mixin", PackTask.MIXINS);
+            mod.addProperty("access_widener", PackTask.ACCESS_FABRIC);
+            menu.addProperty("parent", "sugartab");
+            mod.add("modmenu", menu);
+            part.getValue().put("quilt.mod.json", PackTask.json(mod));
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            Jars.write(bytes, part.getValue());
+            jars.add("META-INF/jars/sugartab-client-" + part.getKey() + ".jar");
+            files.put(jars.getLast(), bytes.toByteArray());
+        }
+        JsonObject client = new JsonObject();
+        client.addProperty("id", "sugartab-client");
+        client.addProperty("versions", "*");
+        client.addProperty("reason", "SugarTab has nothing for this version of Minecraft");
+        JsonObject loader = this.quiltLoader("sugartab", this.getModVersion().get(), "SugarTab", client);
+        loader.getAsJsonObject("metadata").addProperty("icon", "assets/sugartab/icon.png");
+        loader.add("jars", PackTask.array(jars));
+        files.put("quilt.mod.json", PackTask.json(quiltMod(loader)));
+    }
+
+    private JsonObject quiltLoader(String id, String version, String name, JsonObject depends) {
+        JsonObject loader = new JsonObject(), metadata = new JsonObject(), contributors = new JsonObject(), contact = new JsonObject();
+        loader.addProperty("group", "codes.castled");
+        loader.addProperty("id", id);
+        loader.addProperty("version", version);
+        metadata.addProperty("name", name);
+        metadata.addProperty("description", DESCRIPTION);
+        contributors.addProperty("castledking", "Owner");
+        metadata.add("contributors", contributors);
+        contact.addProperty("homepage", HOMEPAGE);
+        metadata.add("contact", contact);
+        metadata.addProperty("license", "GPL-3.0-only");
+        loader.add("metadata", metadata);
+        loader.addProperty("intermediate_mappings", "net.fabricmc:intermediary");
+        JsonArray all = new JsonArray();
+        all.add(depends);
+        loader.add("depends", all);
+        return loader;
+    }
+
+    private static JsonObject quiltMod(JsonObject loader) {
+        JsonObject mod = new JsonObject(), minecraft = new JsonObject();
+        mod.addProperty("schema_version", 1);
+        mod.add("quilt_loader", loader);
+        minecraft.addProperty("environment", "client");
+        mod.add("minecraft", minecraft);
+        return mod;
     }
 
     private void fabric(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) throws IOException {
