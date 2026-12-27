@@ -10,14 +10,15 @@ tasks.named('compileJava') {
     options.release = 8
     options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
 }
-def modVersion = (rootProject.file('core/src/main/java/codes/castled/sugartab/SugarTab.java').text =~ /VERSION = "(.+?)"/)[0][1]
+// It has releases of its own, players don't need a new mod when only the plugin changes
+def pluginVersion = '1.0.1'
 
 tasks.named('processResources') {
-    inputs.property('version', modVersion)
-    filesMatching('plugin.yml') { expand(version: modVersion) }
+    inputs.property('version', pluginVersion)
+    filesMatching('plugin.yml') { expand(version: pluginVersion) }
 }
 tasks.named('jar') { // next to the mods, with a name like theirs
     destinationDirectory = rootProject.layout.buildDirectory.dir('mods')
-    archiveFileName = "sugartab-$modVersion+bukkit.jar"
+    archiveFileName = "sugartab-$pluginVersion+bukkit.jar"
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_sugartab' } }
 }

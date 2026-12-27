@@ -22,10 +22,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** No server internals or new packets. Owners explicitly opt plugin commands into discovery. */
+/** No server internals or new packets. Only shows what a permission allows or the owner has listed. */
 public final class BetaCommands extends JavaPlugin {
     // Bukkit breaks chat at 320 pixels, and no character of a label is wider than 6. A broken line can't be read back.
-    private static final int LINE = 53, LINES = 16;
+    private static final int LINE = 53;
+    // SugarTab doesn't take more
+    private static final int MOST = 256;
+    private static final String LABEL = "[a-z0-9_-]{1,32}";
     // The client listens for a minute. Stop a bit earlier, or late lines would show up in its chat.
     private static final int LIVE_SECONDS = 57;
 
@@ -34,25 +37,63 @@ public final class BetaCommands extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        File file = new File(getDataFolder(), "commands.txt");
-        try {
-            Files.createDirectories(getDataFolder().toPath());
-            if (!file.exists()) {
-                Files.write(file.toPath(), Arrays.asList("# label plugin permission (use * for a public command)",
-                    "# auto lists every command with a permission of its own to the players who have it",
-                    "# auto",
-                    "stsync SugarTabBeta *", "tabcommands SugarTabBeta *"), StandardCharsets.UTF_8);
+        final File file = new File(getDataFolder(), "commands.txt");
+        if (file.exists()) read(file);
+        else getServer().getScheduler().scheduleSyncDelayedTask(this, new Runnable() { // the other plugins are ready by then
+            @Override
+            public void run() {
+                write(file);
+                read(file);
             }
-            this.entries = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            throw new IllegalStateException("Unable to read " + file, e);
-        }
+        });
         getServer().getScheduler().scheduleSyncRepeatingTask(this, new Runnable() {
             @Override
             public void run() {
                 refresh();
             }
         }, 20, 20);
+    }
+
+    private void read(File file) {
+        try {
+            this.entries = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to read " + file, e);
+        }
+    }
+
+    /** Few plugins of that time gave their commands a permission. The others are prepared, but only the owner can say who may see them. */
+    private void write(File file) {
+        List<String> lines = new ArrayList<String>(Arrays.asList(
+            "# Which commands SugarTab may suggest. Restart the server after a change.",
+            "",
+            "# Every command with a permission of its own, to the players who have it",
+            "auto",
+            "",
+            "# Other commands: name, plugin, and the permission a player needs to see it. * is for everyone",
+            "stsync SugarTabBeta *",
+            "tabcommands SugarTabBeta *"));
+        Collection<String> others = new TreeSet<String>();
+        for (Plugin plugin : getServer().getPluginManager().getPlugins()) {
+            if (plugin == this) continue;
+            for (String name : names(plugin)) {
+                PluginCommand target = getServer().getPluginCommand(name);
+                if (target != null && target.getPlugin() == plugin && isEmpty(target.getPermission()) && name.matches(LABEL)) {
+                    others.add("# " + name + " " + plugin.getDescription().getName() + " *");
+                }
+            }
+        }
+        if (!others.isEmpty()) {
+            lines.add("");
+            lines.add("# These have no permission of their own. Remove the # in front of those that players may see.");
+            lines.addAll(others);
+        }
+        try {
+            Files.createDirectories(getDataFolder().toPath());
+            Files.write(file.toPath(), lines, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to write " + file, e);
+        }
     }
 
     @Override
@@ -121,12 +162,10 @@ public final class BetaCommands extends JavaPlugin {
     /** Commands without a permission may have rules only their plugin knows, so those need a line of their own. */
     private void addPermitted(Player player, Collection<String> labels) {
         for (Plugin plugin : getServer().getPluginManager().getPlugins()) {
-            Object commands = plugin.getDescription().getCommands();
-            if (!(commands instanceof Map)) continue;
-            for (Object name : ((Map<?, ?>) commands).keySet()) {
-                PluginCommand target = getServer().getPluginCommand(String.valueOf(name));
-                if (target == null || target.getPlugin() != plugin || target.getPermission() == null || target.getPermission().isEmpty()) continue;
-                add(player, labels, String.valueOf(name), target);
+            for (String name : names(plugin)) {
+                PluginCommand target = getServer().getPluginCommand(name);
+                if (target == null || target.getPlugin() != plugin || isEmpty(target.getPermission())) continue;
+                add(player, labels, name, target);
                 for (String alias : target.getAliases()) {
                     if (getServer().getPluginCommand(alias) == target) add(player, labels, alias, target);
                 }
@@ -134,10 +173,23 @@ public final class BetaCommands extends JavaPlugin {
         }
     }
 
+    private static Collection<String> names(Plugin plugin) {
+        Collection<String> names = new ArrayList<String>();
+        Object commands = plugin.getDescription().getCommands();
+        if (commands instanceof Map) {
+            for (Object name : ((Map<?, ?>) commands).keySet()) names.add(String.valueOf(name));
+        }
+        return names;
+    }
+
+    private static boolean isEmpty(String permission) {
+        return permission == null || permission.isEmpty();
+    }
+
     private static void add(Player player, Collection<String> labels, String label, PluginCommand target) {
         String permission = target.getPermission();
-        if (label.matches("[a-z0-9_-]{1,32}") && target.isRegistered() && target.getPlugin().isEnabled()
-            && (permission == null || permission.isEmpty() || player.hasPermission(permission))) labels.add(label);
+        if (label.matches(LABEL) && target.isRegistered() && target.getPlugin().isEnabled()
+            && (isEmpty(permission) || player.hasPermission(permission))) labels.add(label);
     }
 
     private static final class Request {
@@ -160,12 +212,10 @@ public final class BetaCommands extends JavaPlugin {
             this.last = now;
             String prefix = this.live ? "SugarTab2: " : "SugarTab1: ";
             StringBuilder line = new StringBuilder(prefix);
-            int lines = 0;
-            for (String label : now) {
+            for (String label : now.subList(0, Math.min(now.size(), MOST))) {
                 if (line.length() + label.length() + 1 > LINE) {
                     this.player.sendMessage(line.toString());
                     line = new StringBuilder(prefix);
-                    if (++lines >= LINES) break;
                 }
                 if (line.length() > prefix.length()) line.append(' ');
                 line.append(label);

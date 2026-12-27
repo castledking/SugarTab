@@ -67,7 +67,6 @@ def describe = tasks.register('describeRelease', DescribeRelease) {
     joined.keySet().each { String loader ->
         gameVersions.put(loader, targets.findAll { it.value.loaders[loader] != null && !it.value.loaders[loader].byHand }.keySet().toList())
     }
-    gameVersions.put('bukkit', ['b1.7.3']) // the companion in beta-server
     output = rootProject.layout.buildDirectory.file('release.json')
 }
 mods.configure { dependsOn joined.values(), describe }

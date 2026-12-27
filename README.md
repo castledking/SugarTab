@@ -18,7 +18,7 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 
 The last two are for joining servers before 1.13 with a new client. The game has its own list on newer servers, and SugarTab stays out of the way there.
 
-Beta 1.7.3 servers can add the optional [companion plugin](beta-server), `sugartab-1.0.0+bukkit.jar`, in their `plugins` folder. Every commit is also built by [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml).
+Beta 1.7.3 servers can add the optional [companion plugin](beta-server) in their `plugins` folder. It has [versions of its own](https://modrinth.com/mod/sugartab/versions?l=bukkit), players don't need it. Every commit is also built by [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml).
 
 | Server | Where the suggestions come from |
 | --- | --- |

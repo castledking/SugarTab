@@ -139,7 +139,7 @@ python3 -B lab/play.py "$EULA" lab/run/java7 1.6.4 forge --java "$JAVA7"
 python3 -B lab/play.py "$EULA" lab/run/old-loader 1.8.9 ornithe --launcher fabric-loader:0.17.3
 python3 -B lab/play.py "$EULA" lab/run/new 26.4.1 fabric --server 1.12.2
 python3 -B lab/play.py "$EULA" lab/run/menu 1.8.9 ornithe --menu --boot-only
-python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion build/mods/sugartab-1.0.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion build/mods/sugartab-1.0.1+bukkit.jar
 ```
 
 The result.json file records the last stage reached and each completed step. The output folder also contains client and server logs and screenshots. CI only compiles, checks mappings and runs unit tests.
@@ -149,7 +149,7 @@ On Babric with SugarPerms and RetroCommands 0.8.4, type `/stsync 2` to request l
 The [Beta Bukkit companion](../beta-server) answers both. The Babric and Ornithe clients followed a live denial and its removal on Project Poseidon 1.1.12 with SugarPerms. Protocol tests on Poseidon V2, UberBukkit and CraftBukkit b1092 covered the same updates, aliases, a second player who must not get them, and the end of updates after a world change. To repeat the client test, pass a plugins folder that has SugarPerms and its downloaded libraries, including H2:
 
 ```sh
-python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.0.0+bukkit.jar --permissions "$PLUGINS"
+python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.0.1+bukkit.jar --permissions "$PLUGINS"
 ```
 
 Add `--permissions` to the enhanced lab command when the template contains SugarPerms or LuckPerms and its downloaded libraries. This checks that a live grant and denial of `minecraft.command.gamemode` update the open list for a non-operator. The 1.12.2 Ornithe client passed this check on Sugarcane 26.4.1 through ViaVersion and ViaBackwards.
