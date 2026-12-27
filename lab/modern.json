@@ -53,9 +53,9 @@
     },
     "1.20.1": {
       "viafabricplus": {
-        "version": "0.0.1",
-        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/MZzBB2Tu/viafabricplus-2.8.7.jar",
-        "sha1": "894642738f79793f4cfbe634441eabca147745a0"
+        "version": "2.8.7",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/PdXzP7Px/viafabricplus-2.8.7.jar",
+        "sha1": "4e5b0340289f31f2bb9f795d40b4ab06a98488e9"
       },
       "fabric-api": {
         "version": "0.92.13+1.20.1",

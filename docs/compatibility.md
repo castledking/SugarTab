@@ -41,7 +41,8 @@ ViaFabricPlus and ViaNeoForgePlus let a new client join servers back to the firs
 
 Each of the 32 clients went through the whole play-through on vanilla servers for 1.12.2, 1.8.9 and Beta 1.7.3, together with the newest release of ViaFabricPlus or ViaNeoForgePlus for that version. The Fabric clients also had Fabric API and Mod Menu. On its own, without any other mod, and on a server of the same version it starts and changes nothing.
 
-- **The mouse wheel** does nothing on servers up to 1.12.2 since Minecraft 26.3, neither in SugarTab's list nor in any other screen, such as the inventory. This comes from ViaFabricPlus and ViaNeoForgePlus and happens without SugarTab. The arrow keys work.
+- **The mouse wheel** does nothing on servers up to 1.12.2 since Minecraft 26.3, neither in SugarTab's list nor in any other screen, such as the inventory. This comes from ViaFabricPlus and ViaNeoForgePlus and happens without SugarTab ([reported](https://github.com/ViaVersion/ViaFabricPlus/issues/1432)). The arrow keys work.
+- **On 1.20.1**, take release 2.8.7 of ViaFabricPlus and not the newer upload that Modrinth lists as 0.0.1. With that one, Beta 1.7.3 servers close the connection as soon as you write something, also without SugarTab.
 - **1.19 to 1.19.2 and older** are not included. Use one of the jars above with a client of the server's version instead.
 
 ### NeoForge
@@ -64,7 +65,7 @@ The settings open from the list of mods and return to it:
 | Loader | List | Tested on |
 | --- | --- | --- |
 | Fabric | [Mod Menu](https://modrinth.com/mod/modmenu) | all 28 versions |
-| Ornithe | [Mod Menu Ornithe](https://modrinth.com/mod/modmenu-ornithe) with [Ornithe Standard Libraries](https://modrinth.com/mod/osl) | the 57 versions that it has, Beta 1.7 to 1.12.2 |
+| Ornithe | [Mod Menu Ornithe](https://modrinth.com/mod/modmenu-ornithe) with [Ornithe Standard Libraries](https://modrinth.com/mod/osl) | 53 versions from Beta 1.7 to 1.12.2. On 1.2.1, 1.2.2, 1.2.3 and 1.4.2 its list of mods crashes, also without SugarTab |
 | Babric | [Mod Menu Babric](https://modrinth.com/mod/modmenu-babric) with Glass Config API and Glass Networking, on Java 17 | Beta 1.7.3 |
 | Legacy Fabric | [Legacy Mod Menu](https://modrinth.com/mod/legacy-mod-menu) | 1.8.9 |
 | Forge | its own | the 14 versions from 1.7.2 on. Older ones have no button for it |

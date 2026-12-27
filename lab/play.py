@@ -94,9 +94,10 @@ class Client(Child):
             options.write("version:3218\nonboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\ngraphicsMode:0\nnarrator:0\nkey_key.modmenu.open_menu:key.keyboard.f9\n")
         if plan["target"]:  # the version of the server, as the oldest and the newer ones of ViaFabricPlus save it
             number, version = plan["target"]
+            groups = {name: {} for name in ("general", "visual", "debug", "bedrock", "authentication")}  # version 3 reads nothing if one is missing
             for file in ("ViaFabricPlus/settings.json", "config/viafabricplus/settings.json", "config/vianeoforgeplus/settings.json"):
                 (self.folder / file).parent.mkdir(parents=True)
-                (self.folder / file).write_text(json.dumps({"protocol": number, "general.viafabricplus.creative": 1, "selected-protocol-version": version}))
+                (self.folder / file).write_text(json.dumps({"protocol": number, "general.viafabricplus.creative": 1, **groups, "selected-protocol-version": version}))
         values = {"auth_player_name": NAME, "version_name": plan["version"], "game_directory": self.folder, "assets_root": plan["assets_root"], "assets_index_name": plan["assets"], "auth_uuid": "0" * 32, "auth_access_token": "0",
                   "user_type": "legacy", "version_type": "release", "natives_directory": "/lab/natives", "classpath": os.pathsep.join(plan["classpath"]), "library_directory": "/lab/libraries"}
         jvm, game = ([re.sub(r"\$\{(\w+)\}", lambda found: str(values.get(found[1], "0")), part) for part in plan[kind]] for kind in ("jvm", "game"))
@@ -283,6 +284,44 @@ def play(client, server, say, steps, classic=None):
     step("nothing is left when it is off")
 
 
+def native(client, server, steps):
+    """A modern client on a server of its own version. The chat has to be the game's, with nothing of this mod."""
+    off = lambda s: s.get("open") != "true" and not s["list"] and s["chat"] == "closed"
+    server.say("op " + NAME)
+    time.sleep(1)
+    client.keys("t")
+    time.sleep(.5)
+    client.type("/gamem")
+    time.sleep(1)
+    client.expect("The chat of the game", off)
+    client.picture("list")
+    client.keys("Tab")
+    client.type(f" creative {NAME[:2]}")
+    time.sleep(.5)
+    client.keys("Tab")
+    client.picture("names")
+    before = len(server.lines)
+    client.keys("Return")
+    server.wait(rf"{NAME}: Set (own|{NAME}'s) game mode", 10, before)
+    steps.append("the game completes its own commands")
+    client.keys("t")
+    time.sleep(.5)
+    client.type("/sugartab")
+    before = len(server.lines)
+    client.keys("Return")
+    time.sleep(1)
+    client.expect("No settings", lambda s: off(s) and "settings" not in s)
+    client.picture("unknown")
+    client.keys("t")
+    time.sleep(.5)
+    client.type(f"hi {NAME[:3]}")
+    time.sleep(.5)
+    client.keys("Tab", "Tab", "Return")  # the first one only opens the list
+    server.wait(f"<{NAME}> hi {NAME}", 10, before)
+    client.expect("Nothing of this mod", off)
+    steps.append("commands and names stay with the game")
+
+
 def settings(client, steps):
     client.chat("/sugartab")
     client.keys("Return")
@@ -353,7 +392,7 @@ def menu(client, plan, steps):
         press(*(113, 90) if old else (127, 207))
         config = (113, 395) if old else (747, 382)
     elif loader == "forge":
-        press(530 if version in ([1, 7, 10], [1, 8]) else 427 if version < [1, 8] else 330, 334)
+        press(530 if version in ([1, 7, 10], [1, 8], [1, 8, 8]) else 427 if version < [1, 8] else 330, 334)
         if version >= [1, 8]:
             press(141, 362)
             client.type("sugartab")
@@ -584,6 +623,8 @@ def inside(plan):
         client.focus()
         if script.exists():
             run(script, client, server, steps)
+        elif plan["server"].get("native"):
+            native(client, server, steps)
         elif plan["server"].get("beta"):
             if plan["server"].get("permissions"):
                 client.chat("/stsync 2")
@@ -685,9 +726,9 @@ def main():
     elif args.loader in parts.MODERN:
         if args.server == "vanilla":
             game = parts.read(parts.TARGETS[args.version]["json"])
-            backend = dict(java=[f"{parts.java(game)}/bin/java"], jar=str(parts.vanilla_server(args.version)), native=True)
+            backend = dict(java=[f"{parts.java(game['javaVersion']['majorVersion'])}/bin/java"], jar=str(parts.vanilla_server(args.version)), native=True)
             with (server / "server.properties").open("a") as settings:
-                settings.write("enforce-secure-profile=false\n")
+                settings.write("enforce-secure-profile=false\nwhite-list=false\n")
         else:
             backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.server)), beta="beta" in parts.TARGETS[args.server]["layers"])
             if args.server.startswith(("1.3", "1.4", "1.5", "1.6", "1.7")):
