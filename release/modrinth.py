@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 API, PROJECT = "https://api.modrinth.com/v2", "PNXpecx6"
 # How the loaders are called there, and how people write them
-NAMES = {"ornithe": "Ornithe", "legacy-fabric": "Legacy Fabric", "babric": "Babric", "forge": "Forge", "bukkit": "Bukkit, server companion"}
+NAMES = {"ornithe": "Ornithe", "quilt": "Quilt", "legacy-fabric": "Legacy Fabric", "babric": "Babric", "forge": "Forge", "bukkit": "Bukkit, server companion"}
 
 
 def ask(path, token=None, body=None, kind=None):

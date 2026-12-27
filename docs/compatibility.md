@@ -11,35 +11,61 @@ Each result below describes a real test on Linux. Build checks alone establish o
 
 ## Clients
 
-There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 126 pairs of version and loader **work**: each went through the whole play-through with the released jar, on a vanilla server of the same version unless noted below.
+There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 187 pairs of version and loader in this table **work**: each went through the whole play-through with the released jar, on a vanilla server of the same version unless noted below. So did 34 more where the loader itself has to be repaired first.
 
 | Loader | Versions | |
 | --- | --- | --- |
 | Ornithe | 78 | Every beta and release in the Minecraft launcher from Beta 1.0 to 1.12.2 |
-| Legacy Fabric | 34 | 1.3.1, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2–1.7.8, 1.7.10, 1.8–1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
-| Forge | 13 | 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12, 1.12.1, 1.12.2 |
+| Quilt | 45 | Every release from 1.3.1 to 1.12.2, and 33 older ones [with a repair](#quilt-before-131) |
+| Legacy Fabric | 34 | 1.3.1, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2–1.7.8, 1.7.10, 1.8–1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, and 1.7.9 [with a repair](#legacy-fabric-179) |
+| Forge | 29 | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2 |
 | Babric | 1 | Beta 1.7.3 |
 
 The exact list is in [targets.json](../targets.json). Snapshots, and versions that Mojang lists as snapshots such as 1.6.3, are not included. On other versions, tried with Alpha 1.2.6 and 1.13.2, Fabric Loader stops with a message that names a supported one.
 
-**Loader releases.** The full run used Fabric Loader 0.20.1 and the Forge versions pinned in the target list. These passed as well:
+**Loader releases.** The full run used Fabric Loader 0.20.1, Quilt Loader 0.30.2 and the Forge versions pinned in the target list. These passed as well:
 
 | Loader release | Tested with |
 | --- | --- |
 | Fabric Loader 0.17.3, the oldest that Ornithe offers | Beta 1.0, 1.3b, 1.6, 1.8 and 1.8.9 |
 | Fabric Loader 0.14.25 on Legacy Fabric | 1.8.9 |
 | Fabric Loader 0.16.0, the oldest that Babric offers | Beta 1.7.3 |
-| Quilt Loader 0.30.2 on Ornithe | 1.3.2 and 1.8.9 |
+| Quilt Loader 0.30.0 | 1.3.1, 1.8.9 and 1.12.2 |
+| Quilt Loader 0.30.2 with SugarTab's jar for Ornithe | 1.3.2 and 1.8.9 |
 
-Quilt Loader 0.30.2 and 0.31.0-beta.9 stopped on Beta 1.7.3 before they looked for mods. Use Fabric Loader there.
+### Old Forge
+
+The jar has everything from 1.1 on, but these versions of Forge need more than the jar:
+
+- **1.1, 1.2.3 and 1.2.4** go on top of Risugami's ModLoader, which Forge did not bring along yet. Add ModLoader to the game's jar first, then Forge. From 1.2.5 on it does.
+- **1.6.4 and 1.7.2 on Java 8** stop while they sort their own mods. Add [LegacyJavaFixer](https://maven.minecraftforge.net/net/minecraftforge/lex/legacyjavafixer/1.0/legacyjavafixer-1.0.jar) from the makers of Forge to `mods`, or use Java 7.
+- **1.6.1 to 1.7.2 on newer releases of Java 8** no longer trust the signature of the game's jar. If Forge complains about it, add `-Dfml.ignoreInvalidMinecraftCertificates=true -Dfml.ignorePatchDiscrepancies=true` to the Java arguments. Prism Launcher does so by itself.
+
+The full run used Java 8. All versions up to 1.8.9 passed on Java 7 too, without LegacyJavaFixer.
+
+### Quilt before 1.3.1
+
+Quilt only runs these versions with Ornithe's release of it. There it stops before it looks for mods. With the usual generation 2 of Ornithe's names, Quilt Loader 0.30.2 and 0.31.0-beta.9 don't find the names they expect. With generation 1, Ornithe's installer adds the names of the server instead of those of the client.
+
+The easy way is Ornithe with Fabric Loader, which has all versions. If it has to be Quilt, this is the repair for Prism Launcher and MultiMC, here for Beta 1.7.3:
+
+1. Run `java -jar ornithe-installer-0.16.0.jar install client b1.7.3 multimc quilt 0.30.2 --intermediary-generation=1`.
+2. In `patches/net.fabricmc.intermediary.json` inside the zip that it makes, change `calamus-intermediary:b1.7.3-server` to `calamus-intermediary:b1.7.3-client`.
+3. Import the zip, and add SugarTab's jar for Quilt.
+
+The jar works on all 33 versions with this change, from Beta 1.0 to 1.2.5. The release pages don't list them for Quilt, as nobody gets there without the repair.
+
+### Legacy Fabric 1.7.9
+
+Legacy Fabric calls one method of this version `method_21923` in one class and `confirmResult` in another that inherits it. Its loader finds that conflict and stops before it looks at any mod, even without mods. SugarTab's jar works once the name in Legacy Fabric's `intermediary-1.7.9` is `confirmResult`, as in 1.7.8. Until Legacy Fabric corrects this, use Ornithe or Quilt for 1.7.9.
+
+### More about the tests
 
 **1.7.10 with GP3D.** All three 1.7.10 clients connected to PaperSpigot `ab9e48b` with GriefPrevention3D 20.0.0. A non-operator browsed `/claim `, selected a suggestion with the arrow keys, accepted `/claimk` and `/claim k` with Tab, and submitted each command. The server delivered a shovel and stick, then reported the remaining cooldown. The same clients passed the vanilla UI lab on matching servers. A server must answer native completion requests for server commands to appear.
 
-**Before 1.3.1.** These servers have no command list to ask for, so SugarTab offers its own settings, names and the commands you typed. Up to Beta 1.7.3 the names are those of nearby players, later ones use the player list. The tests ran on original servers. Those for Beta 1.0.2, 1.2_02 and 1.3_01 were never archived, so these clients joined another server that speaks the same protocol. On Beta 1.7.3 both Babric and Ornithe also connected to Poseidon 1.1.12 and imported aliases with the optional [companion](../beta-server).
+**Before 1.3.1.** These servers have no command list to ask for, so SugarTab offers its own settings, names and the commands you typed. Up to Beta 1.7.3 the names are those of nearby players, later ones use the player list. The tests ran on original servers. Those for Beta 1.0.2, 1.2_02 and 1.3_01 were never archived, so these clients joined another server that speaks the same protocol. On Beta 1.7.3 Babric, Ornithe and Quilt also connected to Poseidon 1.1.12 and imported aliases with the optional [companion](../beta-server).
 
-**Not included.** Stock Legacy Fabric 1.7.9 fails game remapping before mod discovery even with an empty mods folder. Forge 1.7.2 build 1161 has launch issues on the tested Java 8 runtime, and its ASM 4.1 reader rejected every SugarTab Java 8 class. Older Forge needs a separate port. Use Ornithe on these versions.
-
-**Enhanced protocol.** Ornithe 1.3.1 and Legacy Fabric 1.6.4 passed negotiation, a tooltip, Tab selection and native fallback with a test peer. With the released jars, 1.8.9 on Forge and Legacy Fabric and 1.12.2 on Forge and Ornithe passed a separate Sugarcane 26.4.1 test through Via for negotiation, live op/deop, hidden arguments, item and player suggestions, command execution and numeric errors.
+**Enhanced protocol.** Ornithe 1.3.1 and Legacy Fabric 1.6.4 passed negotiation, a tooltip, Tab selection and native fallback with a test peer. With the released jars, 1.8.9 on Forge, Quilt and Legacy Fabric and 1.12.2 on Forge, Quilt and Ornithe passed a separate Sugarcane 26.4.1 test through Via for negotiation, live op/deop, hidden arguments, item and player suggestions, command execution and numeric errors. No server that speaks it was tried with Forge before 1.8.9, and SugarTab on ModLoader up to 1.2.5 leaves it out.
 
 ## Servers
 
@@ -62,13 +88,14 @@ All three Via plugins were installed together. The lab checks completion indepen
 
 ## Running the lab
 
-The lab uses Linux, Java 8 in `.cache/java8`, JDK 25 on PATH, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
+The lab uses Linux, Java 8 in `.cache/java8`, Risugami's ModLoader in `.cache/modloader` for Forge before 1.2.5, JDK 25 on PATH, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
 
 ```sh
 python3 -B lab/play.py "$EULA" lab/run/vanilla 1.8.9 forge
 python3 -B lab/play.py "$EULA" lab/run/legacy 1.7.10 legacy-fabric
 python3 -B lab/play.py "$EULA" lab/run/enhanced 1.12.2 ornithe --server "$SUGARCANE"
 python3 -B lab/play.py "$EULA" lab/run/beta b1.0 ornithe
+python3 -B lab/play.py "$EULA" lab/run/java7 1.6.4 forge --java "$JAVA7"
 python3 -B lab/play.py "$EULA" lab/run/old-loader 1.8.9 ornithe --launcher fabric-loader:0.17.3
 python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion build/mods/sugartab-1.0.0+bukkit.jar
 ```

@@ -9,8 +9,9 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 | Loader | Jar | Minecraft |
 | --- | --- | --- |
 | [Ornithe](https://ornithemc.net) | `sugartab-1.0.0+ornithe.jar` | Every release from Beta 1.0 to 1.12.2 |
+| [Quilt](https://ornithemc.net) through Ornithe | `sugartab-1.0.0+quilt.jar` | Every release from 1.3.1 to 1.12.2. [Older ones](docs/compatibility.md#quilt-before-131) need a repair of the loader |
 | [Legacy Fabric](https://legacyfabric.net) | `sugartab-1.0.0+legacy-fabric.jar` | 1.3.1–1.8.9 except 1.7.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
-| [Forge](https://files.minecraftforge.net) | `sugartab-1.0.0+forge.jar` | 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12, 1.12.1, 1.12.2 |
+| [Forge](https://files.minecraftforge.net) | `sugartab-1.0.0+forge.jar` | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2. [Old versions](docs/compatibility.md#old-forge) need a few more things |
 | [Babric](https://babric.github.io) | `sugartab-1.0.0+babric.jar` | Beta 1.7.3 |
 
 Beta 1.7.3 servers can add the optional [companion plugin](beta-server), `sugartab-1.0.0+bukkit.jar`, in their `plugins` folder. Every commit is also built by [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml).
@@ -41,9 +42,9 @@ Type `/sugartab` to see settings or `/sugartab delay 180` to wait 180 ms after t
 Run `./gradlew build` with JDK 25. It writes one mod for each loader to `build/mods`, for Java 8, and runs the shared tests. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
 
 - [core](core) contains the shared engine, renderer, configuration and [protocol](docs/protocol.md).
-- [client](client) contains game adapters, Forge events and Fabric mixins.
+- [client](client) contains game adapters, Forge events, a ModLoader mod for the oldest Forge, and mixins for the other loaders.
 - [buildSrc](buildSrc) maps the targets in [targets.json](targets.json), verifies them and joins them into one jar per loader.
-- [release](release) makes the draft release for a tag such as `v1.0.0` and has the Modrinth upload.
+- [release](release) makes the draft release for a tag such as `v1.0.0` and has the uploads to Modrinth and CurseForge.
 - [lab](lab) drives real clients and servers in an isolated Linux sandbox. See [reproduction instructions](docs/compatibility.md#running-the-lab).
 
 SugarTab is licensed under [GPL-3.0-only](LICENSE).
