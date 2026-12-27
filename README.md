@@ -4,6 +4,8 @@
 
 SugarTab brings a live command dropdown to older Minecraft clients, and to new ones on old servers. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.
 
+![Typing a command on Minecraft 1.8.9 and picking from the list](docs/images/demo.gif)
+
 Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitHub](https://github.com/castledking/SugarTab/releases). **There is one jar for each loader, and it covers every version in its row.** Put it in the instance's `mods` folder.
 
 | Loader | Jar | Minecraft |
