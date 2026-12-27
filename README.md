@@ -2,7 +2,7 @@
 
 # SugarTab
 
-SugarTab brings a live command dropdown to older Minecraft clients. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.
+SugarTab brings a live command dropdown to older Minecraft clients, and to new ones on old servers. Type a slash to see matching commands, preview the rest in gray, and use Tab to accept a suggestion. In ordinary chat, Tab completes player names.
 
 Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitHub](https://github.com/castledking/SugarTab/releases). **There is one jar for each loader, and it covers every version in its row.** Put it in the instance's `mods` folder.
 
@@ -13,10 +13,14 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 | [Legacy Fabric](https://legacyfabric.net) | `sugartab-1.0.0+legacy-fabric.jar` | 1.3.1–1.8.9 except 1.7.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
 | [Forge](https://files.minecraftforge.net) | `sugartab-1.0.0+forge.jar` | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2. [Old versions](docs/compatibility.md#old-forge) need a few more things |
 | [Babric](https://babric.github.io) | `sugartab-1.0.0+babric.jar` | Beta 1.7.3 |
+| [Fabric](https://fabricmc.net) with [ViaFabricPlus](https://modrinth.com/mod/viafabricplus) | `sugartab-1.0.0+fabric.jar` | Every release from 1.19.3 to 26.4.1 |
+| [NeoForge](https://neoforged.net) with [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus) | `sugartab-1.0.0+neoforge.jar` | 26.1.2, 26.2, 26.3, 26.4.1. [Which builds](docs/compatibility.md#neoforge) |
+
+The last two are for joining servers before 1.13 with a new client. The game has its own list on newer servers, and SugarTab stays out of the way there.
 
 Beta 1.7.3 servers can add the optional [companion plugin](beta-server), `sugartab-1.0.0+bukkit.jar`, in their `plugins` folder. Every commit is also built by [GitHub Actions](https://github.com/castledking/SugarTab/actions/workflows/build.yml).
 
-| Minecraft | Where the suggestions come from |
+| Server | Where the suggestions come from |
 | --- | --- |
 | 1.3.1–1.12.2 | The server's Tab answers and optional enhanced suggestions. |
 | Beta 1.8–1.2.5 | Commands you typed and names from the player list. |
@@ -33,16 +37,20 @@ See [what was tested and how](docs/compatibility.md). On PaperSpigot 1.7.10 with
 | Click or scroll | Select a suggestion or move through the list |
 | Escape | Dismiss the list, then close chat |
 
-Type `/sugartab` to see settings or `/sugartab delay 180` to wait 180 ms after typing. Use `/sugartab enabled false` to return to vanilla input and `/sugartab enabled true` to turn completion back on. These settings commands stay on your client. You can also edit `config/sugartab.properties` and use `/sugartab reload`.
+## Settings
+
+Type `/sugartab` to open the settings, with a preview of the list. Where the game has a list of mods, they are there too: [Mod Menu](https://modrinth.com/mod/modmenu) and its ports for older versions, or the Config button of Forge and NeoForge.
+
+`/sugartab delay 180` changes one setting from the chat, `/sugartab enabled false` returns to vanilla input, and `/sugartab list` writes all of them into the chat. These commands stay on your client. You can also edit `config/sugartab.properties` and use `/sugartab reload`. On servers since 1.13 a new client has only the list of mods and the file.
 
 **Privacy.** Automatic completion can send the command up to your cursor to the server before you press Enter. Turn off both `askServer` and `enhanced` for local suggestions only. On Beta, SugarTab sends no automatic requests. Use `/stsync 1` or `/stsync 2` only on a server which supports it, such as one with the companion.
 
 ## Build and test
 
-Run `./gradlew build` with JDK 25. It writes one mod for each loader to `build/mods`, for Java 8, and runs the shared tests. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
+Run `./gradlew build` with JDK 25. It writes one mod for each loader to `build/mods` and runs the shared tests. Game files and mappings are checked against [pinned downloads](gradle/downloads.txt). The build checks the mapped references and mixin targets. It never packages the game.
 
 - [core](core) contains the shared engine, renderer, configuration and [protocol](docs/protocol.md).
-- [client](client) contains game adapters, Forge events, a ModLoader mod for the oldest Forge, and mixins for the other loaders.
+- [client](client) contains game adapters, Forge events, a ModLoader mod for the oldest Forge, and mixins for the other loaders. The folders that start with `modern` are for 1.19.3 and newer.
 - [buildSrc](buildSrc) maps the targets in [targets.json](targets.json), verifies them and joins them into one jar per loader.
 - [lab](lab) drives real clients and servers in an isolated Linux sandbox. See [reproduction instructions](docs/compatibility.md#running-the-lab).
 

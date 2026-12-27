@@ -8,4 +8,8 @@ Build the mods first. Without `--server` the client joins the vanilla server of 
 - `--launcher fabric-loader:0.17.3` or `quilt-loader:0.30.2` uses another loader release.
 - `--java /path/to/java` starts the client with another Java than `.cache/java8`.
 - `--boot-only` checks only that the game starts with the mod.
+- `--server 1.12.2` lets a Fabric or NeoForge client join an old vanilla server through ViaFabricPlus or ViaNeoForgePlus. [play.py](play.py) lists which ones it knows, and [modern.json](modern.json) has the mods.
+- `--alone` starts such a client without any other mod.
+- `--menu` adds the list of mods for old versions, from [menus.json](menus.json), and opens the settings there. New clients always do that. Together with `--boot-only` it needs no server.
+- `--script steps.py` does something else instead. It can use `client` and `server` as the functions in play.py do.
 - `--server fixture` replaces the server of 1.0 to 1.2.3 with a small [test peer](early.py), for work without the archive.

@@ -7,11 +7,11 @@ Each result below describes a real test on Linux. Build checks alone establish o
 | compiled | It links against the real game, and every mixin finds its target |
 | booted | The game ticked with the mod active |
 | connected | It joined a server |
-| **works** | The whole play-through in [lab/play.py](../lab/play.py) passed in the real game: the list while typing, Tab and Shift+Tab, arrows, a finished command that reaches the server, mouse and wheel, Escape, names in chat, history, turning it off and on |
+| **works** | The whole play-through in [lab/play.py](../lab/play.py) passed in the real game: the list while typing, Tab and Shift+Tab, arrows, a finished command that reaches the server, mouse and wheel, Escape, names in chat, history, turning it off and on, the settings screen by mouse and keyboard |
 
 ## Clients
 
-There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 187 pairs of version and loader in this table **work**: each went through the whole play-through with the released jar, on a vanilla server of the same version unless noted below. So did 34 more where the loader itself has to be repaired first.
+There is one jar for each loader. It has a separate build for every version below, and the loader starts the one for the running game. All 219 pairs of version and loader in this table **work**: each went through the whole play-through with the released jar, on a vanilla server of the same version unless noted below. So did 34 more where the loader itself has to be repaired first.
 
 | Loader | Versions | |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ There is one jar for each loader. It has a separate build for every version belo
 | Legacy Fabric | 34 | 1.3.1, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2–1.7.8, 1.7.10, 1.8–1.8.9, 1.9.4, 1.10.2, 1.11.2, 1.12.2, and 1.7.9 [with a repair](#legacy-fabric-179) |
 | Forge | 29 | 1.1, 1.2.3–1.2.5, 1.3.2, 1.4.2, 1.4.4–1.4.7, 1.5.1, 1.5.2, 1.6.1, 1.6.2, 1.6.4, 1.7.2, 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12–1.12.2 |
 | Babric | 1 | Beta 1.7.3 |
+| Fabric | 28 | Every release from 1.19.3 to 26.4.1, [on older servers](#new-clients-on-old-servers) |
+| NeoForge | 4 | 26.1.2, 26.2, 26.3, 26.4.1, [on older servers](#new-clients-on-old-servers) |
 
 The exact list is in [targets.json](../targets.json). Snapshots, and versions that Mojang lists as snapshots such as 1.6.3, are not included. On other versions, tried with Alpha 1.2.6 and 1.13.2, Fabric Loader stops with a message that names a supported one.
 
@@ -32,6 +34,43 @@ The exact list is in [targets.json](../targets.json). Snapshots, and versions th
 | Fabric Loader 0.16.0, the oldest that Babric offers | Beta 1.7.3 |
 | Quilt Loader 0.30.0 | 1.3.1, 1.8.9 and 1.12.2 |
 | Quilt Loader 0.30.2 with SugarTab's jar for Ornithe | 1.3.2 and 1.8.9 |
+
+### New clients on old servers
+
+ViaFabricPlus and ViaNeoForgePlus let a new client join servers back to the first versions. Before 1.13 a server doesn't send its commands, so the game's own list stays empty there. SugarTab opens its list on these servers, and leaves the chat to the game on all others.
+
+Each of the 32 clients went through the whole play-through on vanilla servers for 1.12.2, 1.8.9 and Beta 1.7.3, together with the newest release of ViaFabricPlus or ViaNeoForgePlus for that version. The Fabric clients also had Fabric API and Mod Menu. On its own, without any other mod, and on a server of the same version it starts and changes nothing.
+
+- **The mouse wheel** does nothing on servers up to 1.12.2 since Minecraft 26.3, neither in SugarTab's list nor in any other screen, such as the inventory. This comes from ViaFabricPlus and ViaNeoForgePlus and happens without SugarTab. The arrow keys work.
+- **1.19 to 1.19.2 and older** are not included. Use one of the jars above with a client of the server's version instead.
+
+### NeoForge
+
+ViaNeoForgePlus changes parts of NeoForge that move between its builds. Two of its releases don't start with the newest build, with or without SugarTab. These pairs were tested:
+
+| Minecraft | ViaNeoForgePlus | NeoForge | |
+| --- | --- | --- | --- |
+| 26.1.2 | 4.5.6 | 26.1.2.97 | doesn't start on 26.1.2.130 |
+| 26.2 | 5.0.1 | 26.2.0.82 | |
+| 26.3 | 5.1.4 | 26.3.0.38-beta | doesn't start on 26.3.0.119 |
+| 26.4.1 | 5.2.1 | 26.4.1.7-beta | |
+
+It has no release for 26.4, so SugarTab has none either.
+
+### Lists of mods
+
+The settings open from the list of mods and return to it:
+
+| Loader | List | Tested on |
+| --- | --- | --- |
+| Fabric | [Mod Menu](https://modrinth.com/mod/modmenu) | all 28 versions |
+| Ornithe | [Mod Menu Ornithe](https://modrinth.com/mod/modmenu-ornithe) with [Ornithe Standard Libraries](https://modrinth.com/mod/osl) | the 57 versions that it has, Beta 1.7 to 1.12.2 |
+| Babric | [Mod Menu Babric](https://modrinth.com/mod/modmenu-babric) with Glass Config API and Glass Networking, on Java 17 | Beta 1.7.3 |
+| Legacy Fabric | [Legacy Mod Menu](https://modrinth.com/mod/legacy-mod-menu) | 1.8.9 |
+| Forge | its own | the 14 versions from 1.7.2 on. Older ones have no button for it |
+| NeoForge | its own | all 4 versions |
+
+`/sugartab` opens the same screen on every version.
 
 ### Old Forge
 
@@ -88,7 +127,7 @@ All three Via plugins were installed together. The lab checks completion indepen
 
 ## Running the lab
 
-The lab uses Linux, Java 8 in `.cache/java8`, Risugami's ModLoader in `.cache/modloader` for Forge before 1.2.5, JDK 25 on PATH, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
+The lab uses Linux, Java 8 in `.cache/java8`, Risugami's ModLoader in `.cache/modloader` for Forge before 1.2.5, JDK 25 on PATH, Java 17 and 21 in `/usr/lib/jvm` for new clients, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
 
 ```sh
 python3 -B lab/play.py "$EULA" lab/run/vanilla 1.8.9 forge
@@ -97,6 +136,8 @@ python3 -B lab/play.py "$EULA" lab/run/enhanced 1.12.2 ornithe --server "$SUGARC
 python3 -B lab/play.py "$EULA" lab/run/beta b1.0 ornithe
 python3 -B lab/play.py "$EULA" lab/run/java7 1.6.4 forge --java "$JAVA7"
 python3 -B lab/play.py "$EULA" lab/run/old-loader 1.8.9 ornithe --launcher fabric-loader:0.17.3
+python3 -B lab/play.py "$EULA" lab/run/new 26.4.1 fabric --server 1.12.2
+python3 -B lab/play.py "$EULA" lab/run/menu 1.8.9 ornithe --menu --boot-only
 python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --server "$POSEIDON" --companion build/mods/sugartab-1.0.0+bukkit.jar
 ```
 
