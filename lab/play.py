@@ -3,6 +3,8 @@
 
     python3 lab/play.py <eula.txt> <new folder> <version> <loader> [--server vanilla]
 
+Versions from 1.19.3 on join an old server with ViaFabricPlus or ViaNeoForgePlus: --server 1.12.2, for example.
+
 Everything runs in a sandbox without a network. The folder has the pictures and logs afterwards. The last line is PASS, or
 FAIL and what was wrong. result.json distinguishes booted, connected, fixture and works.
 """
@@ -19,6 +21,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NAME = "Tester"
+# How ViaVersion calls them, first the number that the oldest versions of ViaFabricPlus save
+VERSIONS = {"1.12.2": (340, "1.12.2"), "1.8.9": (47, "1.8.x"), "1.7.10": (5, "1.7.6-1.7.10"), "1.5.2": (-61 << 2, "1.5.2"), "1.3.2": (-39 << 2, "1.3.1-1.3.2"), "1.2.5": (-29 << 2, "1.2.4-1.2.5"), "b1.7.3": (-14 << 2, "b1.7-b1.7.3")}
 
 
 class Child:
@@ -64,8 +68,13 @@ class Client(Child):
         for other in plan["others"]:
             shutil.copy(other, self.folder / "mods")
         self.state_file, self.pictures = Path(f"/lab/{name}.state"), 0
-        values = {"auth_player_name": NAME, "version_name": plan["version"], "game_directory": self.folder, "assets_root": self.folder / "assets", "assets_index_name": plan["assets"], "auth_uuid": "0" * 32,
-                  "auth_access_token": "0", "user_properties": "{}", "user_type": "legacy", "version_type": "release", "auth_session": "0", "game_assets": self.folder / "assets"}
+        self.modern = plan.get("modern")
+        # ViaFabricPlus keeps the wheel until the next tick there, but the game has forgotten by then where it went
+        self.wheel = not self.modern or not plan["target"] or [int(part) for part in plan["version"].split(".")] < [26, 3]
+        if self.modern:
+            return self.start_modern(plan, port, name)
+        values = {"auth_player_name": NAME, "version_name": plan["version"], "game_directory": self.folder, "assets_root": plan.get("assets_root") or self.folder / "assets", "assets_index_name": plan["assets"], "auth_uuid": "0" * 32,
+                  "auth_access_token": "0", "user_properties": "{}", "user_type": "legacy", "version_type": "release", "auth_session": "0", "game_assets": plan.get("assets_root") or self.folder / "assets"}
         arguments = [re.sub(r"\$\{(\w+)\}", lambda found: str(values[found[1]]), part) for part in plan["arguments"].split()]
         connect = ["--width", "854", "--height", "480", *(["--server", "127.0.0.1", "--port", str(port)] if port else [])]
         jvm = ["-Djava.util.Arrays.useLegacyMergeSort=true", *plan["jvm"]]  # Beta can crash without it when it sorts chunks. Launchers set it too
@@ -79,6 +88,21 @@ class Client(Child):
         super().__init__(name, ["/java/bin/java", "-Xmx1200M", f"-Djava.library.path={plan['natives']}", f"-Dsugartab.debug={self.state_file}", *jvm, "-cp", os.pathsep.join(plan["classpath"]), plan["main"],
                                 *arguments, *connect], self.folder,
                          {"DISPLAY": ":9", "LIBGL_ALWAYS_SOFTWARE": "1", "ALSOFT_DRIVERS": "null", "LP_NUM_THREADS": "4"})
+
+    def start_modern(self, plan, port, name):
+        with (self.folder / "options.txt").open("a") as options:
+            options.write("version:3218\nonboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\ngraphicsMode:0\nnarrator:0\nkey_key.modmenu.open_menu:key.keyboard.f9\n")
+        if plan["target"]:  # the version of the server, as the oldest and the newer ones of ViaFabricPlus save it
+            number, version = plan["target"]
+            for file in ("ViaFabricPlus/settings.json", "config/viafabricplus/settings.json", "config/vianeoforgeplus/settings.json"):
+                (self.folder / file).parent.mkdir(parents=True)
+                (self.folder / file).write_text(json.dumps({"protocol": number, "general.viafabricplus.creative": 1, "selected-protocol-version": version}))
+        values = {"auth_player_name": NAME, "version_name": plan["version"], "game_directory": self.folder, "assets_root": plan["assets_root"], "assets_index_name": plan["assets"], "auth_uuid": "0" * 32, "auth_access_token": "0",
+                  "user_type": "legacy", "version_type": "release", "natives_directory": "/lab/natives", "classpath": os.pathsep.join(plan["classpath"]), "library_directory": "/lab/libraries"}
+        jvm, game = ([re.sub(r"\$\{(\w+)\}", lambda found: str(values.get(found[1], "0")), part) for part in plan[kind]] for kind in ("jvm", "game"))
+        connect = [] if not port else ["--server", "127.0.0.1", "--port", str(port)] if plan["version"].startswith("1.19") else ["--quickPlayMultiplayer", f"127.0.0.1:{port}"]
+        super().__init__(name, [f"{plan['java']}/bin/java", "-Xmx1500M", f"-Dsugartab.debug={self.state_file}", *jvm, plan["main"], *game, "--width", "854", "--height", "480", *connect], self.folder,
+                         {"DISPLAY": ":9", "LIBGL_ALWAYS_SOFTWARE": "1", "ALSOFT_DRIVERS": "null", "LP_NUM_THREADS": "4", "SDL_VIDEO_FORCE_EGL": "1", "SDL_VIDEO_X11_XINPUT2": "0"})  # with it, there is no wheel for xdotool
 
     def state(self):
         state = {"list": [], "help": []}
@@ -213,10 +237,11 @@ def play(client, server, say, steps, classic=None):
     state = client.expect("A long list", lambda s: s["open"] == "true" and len(s["list"]) > 12)
     left, top, width, lines = map(int, client.expect("Drawn", lambda s: int(s["place"].split(",")[2]) > 0)["place"].split(",")[:4])
     client.point(left + 5, top + 6)
-    for _ in range(3):
-        client.x("click", 5)
-        time.sleep(.1)
-    client.expect("The wheel scrolls", lambda s: int(s["selected"]) >= 3)
+    if client.wheel:
+        for _ in range(3):
+            client.x("click", 5)
+            time.sleep(.1)
+        client.expect("The wheel scrolls", lambda s: int(s["selected"]) >= 3)
     client.picture("scrolled")
     client.keys("Escape")
     client.expect("Escape closes only the list", lambda s: s["open"] == "false" and s["chat"] == "open")
@@ -244,7 +269,7 @@ def play(client, server, say, steps, classic=None):
     client.chat("/gamem")
     time.sleep(1)
     client.expect("No list when it is off", lambda s: s["open"] == "false" and s["text"] == "/gamem")
-    client.keys("Tab")
+    client.keys("Tab", *["Tab"] * bool(client.modern))  # the first one only opens its list there
     client.expect("The game completes on its own", lambda s: s["text"] == "/gamemode")
     client.picture("off")
     client.keys("Escape")
@@ -256,6 +281,108 @@ def play(client, server, say, steps, classic=None):
     if any("sugartab" in line.lower() for line in server.lines):
         raise Wrong("The server saw something about SugarTab")
     step("nothing is left when it is off")
+
+
+def settings(client, steps):
+    client.chat("/sugartab")
+    client.keys("Return")
+    change(client)
+    steps.append("the settings on the screen")
+
+
+def change(client):
+    """Goes through the settings with mouse and keys, and leaves them as they were."""
+    state = client.expect("The settings are on the screen", lambda s: s["settings"] == "open" and s["chat"] == "closed" and int(s["settingsPlace"].split(",")[3]) > 0)
+    left, top, width, rows, _, buttons = map(int, state["settingsPlace"].split(","))
+    names = list(state)[list(state).index("settingsPlace") + 1:]
+
+    def click(x, y, what, test):
+        client.x("mousemove", x * 2, y * 2)
+        time.sleep(.1)
+        client.x("click", 1)
+        client.expect(what, test)
+
+    for value in ("false", "true"):
+        click(left + 20, top + 6, "A click changes it", lambda s: s["setting"] == "enabled" and s["enabled"] == value)
+    client.picture("settings")
+    client.keys("Down")
+    client.expect("Down selects", lambda s: s["setting"] == names[1])
+    for value in ("false", "true"):
+        client.keys("space")
+        client.expect("Space changes it", lambda s: s[names[1]] == value)
+    client.keys(*["Down"] * (names.index("lines") - 1), "Return")
+    client.expect("Enter types", lambda s: s["setting"] == "lines" and s["typed"] == "10" and int(s["settingsPlace"].split(",")[4]) >= names.index("lines") - rows + 1)
+    client.keys("BackSpace", "BackSpace")
+    client.type("99")
+    client.keys("Return")
+    client.expect("Not 99", lambda s: s["wrong"] == "true" and s["typed"] == "99" and s["lines"] == "10")
+    client.picture("settings-wrong")
+    client.keys("Escape")
+    client.expect("Escape forgets it", lambda s: s["typed"] == "null" and s["settings"] == "open")
+    client.keys("Return", "BackSpace", "BackSpace")
+    client.type("7")
+    client.keys("Return")
+    client.expect("7", lambda s: s["lines"] == "7" and s["typed"] == "null")
+    if client.wheel:
+        for _ in range(4):
+            client.x("click", 5)
+            time.sleep(.1)
+        client.expect("The wheel scrolls", lambda s: int(s["settingsPlace"].split(",")[4]) == min(len(names) - rows, max(0, names.index("lines") - rows + 1) + 4))
+    client.picture("settings-scrolled")
+    click(left + 20, buttons + 5, "Defaults", lambda s: s["lines"] == "10")
+    click(left + width - 20, buttons + 5, "Done", lambda s: "settings" not in s and s["chat"] == "closed")
+
+
+def menu(client, plan, steps):
+    """Through the list of mods. Modern clients open it in the world, the others on their first screen."""
+    loader, version = plan["loader"], [int(part) for part in re.findall(r"\d+", plan["version"].replace("b1.", "0."))]
+
+    def press(x, y):
+        client.x("mousemove", x, y)
+        time.sleep(.3)
+        client.x("mousedown", 1)  # the old lists only look now and then
+        time.sleep(.3)
+        client.x("mouseup", 1)
+        time.sleep(.8)
+
+    if loader == "neoforge":
+        client.keys("Escape")
+        time.sleep(1)
+        old = version[:2] == [26, 1]
+        press(*(427, 335) if old else (332, 252))
+        press(*(113, 90) if old else (127, 207))
+        config = (113, 395) if old else (747, 382)
+    elif loader == "forge":
+        press(530 if version in ([1, 7, 10], [1, 8]) else 427 if version < [1, 8] else 330, 334)
+        if version >= [1, 8]:
+            press(141, 362)
+            client.type("sugartab")
+            time.sleep(.5)
+        press(140, 190 if version >= [1, 8] else 315)
+        config = 140, 402 if version >= [1, 8] else 381
+    else:
+        if loader == "fabric":
+            client.keys("F9")
+        elif loader == "babric":
+            press(530, 333)
+        else:  # some have a button for the Realms or texture packs above it
+            press(427, 331 if version[:2] == [1, 5] else 310 if [1, 6] <= version < [1, 7, 10] else 358)
+        time.sleep(1)
+        if loader == "legacy-fabric":
+            press(150, 66)
+        client.type("sugartab")
+        time.sleep(.5)
+        press(150, 266 if version < [1, 8] else 185)  # the lists before 1.8 put a single entry into the middle
+        config = 829, 117
+    client.picture("mods")
+    press(*config)
+    change(client)
+    time.sleep(.5)
+    client.picture("mods-again")
+    for _ in range(3):
+        client.keys("Escape")
+        time.sleep(.3)
+    steps.append("the settings through the list of mods")
 
 
 def beta(client, server, steps, fixture=False):
@@ -295,13 +422,14 @@ def beta(client, server, steps, fixture=False):
     client.point(left + 10, top + 6)
     client.point(left + 10, top + 18)
     client.expect("The mouse selects", lambda s: s["selected"] == "1")
-    for _ in range(3):
-        client.x("click", 5)
-        time.sleep(.1)
-    state = client.expect("The wheel scrolls", lambda s: s["selected"] == "3")
+    if client.wheel:
+        for _ in range(3):
+            client.x("click", 5)
+            time.sleep(.1)
+        state = client.expect("The wheel scrolls", lambda s: s["selected"] == "3")
     client.picture("scrolled")
     client.x("click", 1)
-    client.expect("A click takes the second visible row", lambda s: s["text"] == "/sugartab " + state["list"][4])
+    client.expect("A click takes the second visible row", lambda s: s["text"] == "/sugartab " + state["list"][4 if client.wheel else 1])
     steps.append("mouse and wheel")
     client.chat("/sug")
     client.expect("The list before Escape", lambda s: s["open"] == "true")
@@ -414,6 +542,10 @@ def enhanced(client, server, steps, permissions=False):
     steps.append("permission withdrawal and hidden arguments")
 
 
+def run(script, client, server, steps):
+    exec(compile(script.read_text(), script, "exec"), {**globals(), "client": client, "server": server, "steps": steps})
+
+
 def inside(plan):
     result, steps = {"reached": "nothing"}, []
     children = []
@@ -437,15 +569,22 @@ def inside(plan):
         result["reached"] = "booted"
         client.focus()  # without it, versions before 1.3 pause as soon as they are in the world
         print(f"{time.monotonic() - begun:4.0f} s started", flush=True)
+        script = Path("/lab/script.py")
         if not plan["server"]:
             client.picture("booted")
+            if script.exists():
+                run(script, client, None, steps)
+            elif plan["client"]["menu"]:
+                menu(client, plan["client"], steps)
             print("BOOTED (client only)", flush=True)
             return
         client.expect("The game is on the server", lambda s: s["connected"] == "true", 60)
         result["reached"] = "connected"
         time.sleep(3)
         client.focus()
-        if plan["server"].get("beta"):
+        if script.exists():
+            run(script, client, server, steps)
+        elif plan["server"].get("beta"):
             if plan["server"].get("permissions"):
                 client.chat("/stsync 2")
                 client.keys("Return")
@@ -462,13 +601,19 @@ def inside(plan):
                 steps.append("live Beta label import, withdrawal and fallback restoration")
             else:
                 beta(client, server, steps, fixture)
+            if not plan["server"].get("permissions"):
+                settings(client, steps)
         elif plan["server"].get("enhanced"):
             enhanced(client, server, steps, plan["server"].get("permissions"))
         else:
             server.say("op " + NAME)
             time.sleep(1)
             play(client, server, {"creative": rf"{NAME}: Set (own|{NAME}'s) game mode"}, steps, plan["server"].get("classic"))
-        crashes = [line for line in client.lines if re.search(r"codes\.castled\.sugartab\.|codes/castled/sugartab/|\[SugarTab\]|sugartab\.mixins", line)]
+            settings(client, steps)
+        if client.modern and plan["client"]["others"] and not script.exists():
+            menu(client, plan["client"], steps)
+        # NeoForge names every mod that changed a class behind each line of a stack trace, also when it had no part in it
+        crashes = [line for line in client.lines if re.search(r"codes\.castled\.sugartab\.|codes/castled/sugartab/|\[SugarTab\]|sugartab\.mixins", re.sub(r"\{\w+:.*", "", line))]
         if crashes:
             raise Wrong("".join(crashes))
         result["reached"] = "fixture" if fixture else "works"
@@ -494,14 +639,19 @@ def main():
     parser.add_argument("out", type=lambda p: Path(p).resolve())
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader", choices=sorted({loader for target in parts.TARGETS.values() for loader in target["loaders"]}))
-    parser.add_argument("--server", default="vanilla", help="vanilla, a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--alone", action="store_true", help="a modern client without any other mod")
+    parser.add_argument("--server", default="vanilla", help="vanilla, for modern clients an old version, a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
     parser.add_argument("--launcher", help="fabric-loader:<release> or quilt-loader:<release>, instead of the usual one")
     parser.add_argument("--java", type=lambda p: Path(p).resolve(), help="a folder with another Java for the client")
     parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
+    parser.add_argument("--menu", action="store_true", help="with Mod Menu, where it exists for an old version")
+    parser.add_argument("--script", type=Path, help="Python that does something else with client and server, instead of the usual test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
+    if args.script:
+        shutil.copyfile(args.script, args.out / "script.py")
     mod = next(iter(sorted((parts.ROOT / "build/mods").glob(f"*+{args.loader}.jar"))), None)
     if mod is None:
         raise SystemExit("Build the mods first")
@@ -532,6 +682,16 @@ def main():
             settings.write("allow-nether=false\nserver-port=25565\n")
         backend = dict(java=[os.environ["JAVA_HOME"] + "/bin/java"], beta=True, permissions=True,
                        command=["whoami", "retrocommands.command.whoami"], launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
+    elif args.loader in parts.MODERN:
+        if args.server == "vanilla":
+            game = parts.read(parts.TARGETS[args.version]["json"])
+            backend = dict(java=[f"{parts.java(game)}/bin/java"], jar=str(parts.vanilla_server(args.version)), native=True)
+            with (server / "server.properties").open("a") as settings:
+                settings.write("enforce-secure-profile=false\n")
+        else:
+            backend = dict(java=["/java8/bin/java"], jar=str(parts.vanilla_server(args.server)), beta="beta" in parts.TARGETS[args.server]["layers"])
+            if args.server.startswith(("1.3", "1.4", "1.5", "1.6", "1.7")):
+                backend["classic"] = args.server
     elif "beta" in parts.TARGETS[args.version]["layers"] and args.server != "vanilla":
         if not Path(args.server).is_file():
             raise SystemExit("Pass a native server jar with --server")
@@ -563,12 +723,15 @@ def main():
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
         backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=bool(args.permissions))
-    plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *(args.launcher or parts.LAUNCHER[args.loader == "quilt"]).split(":")), mod=str(mod), others=parts.other_mods(args.version, args.loader, args.java)), server=backend)
+    if args.menu and args.loader == "babric" and not args.java:
+        args.java = parts.java(17)  # its Mod Menu needs it
+    plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *(args.launcher or parts.LAUNCHER[args.loader == "quilt"]).split(":")), mod=str(mod), loader=args.loader, menu=args.menu, others=parts.other_mods(args.version, args.loader, args.java, args.alone, args.menu),
+                            target=VERSIONS[args.server] if args.loader in parts.MODERN and args.server != "vanilla" else None), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)
     box = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64", "--symlink", "usr/bin", "/bin",
            "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/lab", "--ro-bind", "/etc/hosts", "/etc/hosts",
-           "--ro-bind-try", "/etc/java25-openjdk", "/etc/java25-openjdk", "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", args.java or parts.java8(), "/java", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
+           *(part for version in (17, 21, 25) for part in ("--ro-bind-try", f"/etc/java{version}-openjdk", f"/etc/java{version}-openjdk")), "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", args.java or parts.java8(), "/java", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
            "--ro-bind", HERE / "play.py", "/play.py", "--bind", args.out, "/lab", "--chdir", "/lab"]
     sys.exit(subprocess.run([*map(str, box), "/usr/bin/python3", "-Bu", "/play.py", "--inside"]).returncode)
 

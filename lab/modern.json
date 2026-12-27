@@ -1,0 +1,530 @@
+{
+  "fabric": {
+    "1.19.3": {
+      "viafabricplus": {
+        "version": "0.0.0",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/I3oAYlWs/viafabricplus-2.2.0.jar",
+        "sha1": "3ca0e84111a9eef684fbc711213957bea220bedb"
+      },
+      "fabric-api": {
+        "version": "0.76.1+1.19.3",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/jyKnHEDY/fabric-api-0.76.1%2B1.19.3.jar",
+        "sha1": "cede93b4316b47b58c9697788de9bde5373a7beb"
+      },
+      "modmenu": {
+        "version": "5.1.0",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/id0aLmxO/modmenu-5.1.0.jar",
+        "sha1": "722ddc8a91aab0c97efc4504e39900fb085547c0"
+      }
+    },
+    "1.19.4": {
+      "viafabricplus": {
+        "version": "2.7.5",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/G4LyPV8n/viafabricplus-2.7.5.jar",
+        "sha1": "6004971b2a3747c6da404dfa0186e25ccd7c71d3"
+      },
+      "fabric-api": {
+        "version": "0.87.2+1.19.4",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nyAmoHlr/fabric-api-0.87.2%2B1.19.4.jar",
+        "sha1": "586ac174c831da9fd35edce1e36eb14c7f878ce3"
+      },
+      "modmenu": {
+        "version": "6.3.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/lMqXEzUw/modmenu-6.3.1.jar",
+        "sha1": "ab2736e00597ba8b11e4f58573eb49c79e0417b4"
+      }
+    },
+    "1.20": {
+      "viafabricplus": {
+        "version": "2.7.6",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/cIGEbJ9b/viafabricplus-2.7.6.jar",
+        "sha1": "66d2366acb028bdd8df7f588d7ac080a4df74dbf"
+      },
+      "fabric-api": {
+        "version": "0.83.0+1.20",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/n2c5lxAo/fabric-api-0.83.0%2B1.20.jar",
+        "sha1": "3b0bcacbb175ae6adbbb2af203fce3a37189e494"
+      },
+      "modmenu": {
+        "version": "7.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/RTFDnTKf/modmenu-7.0.1.jar",
+        "sha1": "7210fab34b5ffe9f43207e2a74c7d4b8cdf5b165"
+      }
+    },
+    "1.20.1": {
+      "viafabricplus": {
+        "version": "0.0.1",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/MZzBB2Tu/viafabricplus-2.8.7.jar",
+        "sha1": "894642738f79793f4cfbe634441eabca147745a0"
+      },
+      "fabric-api": {
+        "version": "0.92.13+1.20.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/yrEIcolH/fabric-api-0.92.13%2B1.20.1.jar",
+        "sha1": "075a98bb7ad393f2965f10a129302074e1d61074"
+      },
+      "modmenu": {
+        "version": "7.2.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/lEkperf6/modmenu-7.2.2.jar",
+        "sha1": "099c68feeb74887cbbbd8ce9a27c6123804a2c5a"
+      }
+    },
+    "1.20.2": {
+      "viafabricplus": {
+        "version": "2.10.1",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/qkbJh4bl/viafabricplus-2.10.1.jar",
+        "sha1": "072c1d9bc01c020b623e660e46124d4dc8bbd60a"
+      },
+      "fabric-api": {
+        "version": "0.91.6+1.20.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/8GVp7wDk/fabric-api-0.91.6%2B1.20.2.jar",
+        "sha1": "7647a59c2b37c673948b0a35961eabac3a5eda96"
+      },
+      "modmenu": {
+        "version": "8.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fCQyI9Zj/modmenu-8.0.1.jar",
+        "sha1": "e87e503df7506cf80e15c7d8d38e8e8dd2b3d01e"
+      }
+    },
+    "1.20.3": {
+      "viafabricplus": {
+        "version": "3.1.0",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/2low4Dcu/viafabricplus-3.1.0.jar",
+        "sha1": "78c3e97900a921470c30c1d8744c92ae14662fb1"
+      },
+      "fabric-api": {
+        "version": "0.91.1+1.20.3",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Yolngp3s/fabric-api-0.91.1%2B1.20.3.jar",
+        "sha1": "f5441238d7e0a8ed39f2153a15b85c0112910867"
+      },
+      "modmenu": {
+        "version": "9.0.0",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/sjtVVlsA/modmenu-9.0.0.jar",
+        "sha1": "eb09a3b6668407df4ad9b24849d52a38c448877e"
+      }
+    },
+    "1.20.4": {
+      "viafabricplus": {
+        "version": "3.1.2",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/7DIx2bwZ/ViaFabricPlus-3.1.1.jar",
+        "sha1": "fac6cacbd401795d25483f4940b578687f11fd84"
+      },
+      "fabric-api": {
+        "version": "0.97.3+1.20.4",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/BPX6fK06/fabric-api-0.97.3%2B1.20.4.jar",
+        "sha1": "a21f3c7e700b9fc3a28e896979a07ec489507143"
+      },
+      "modmenu": {
+        "version": "9.2.0",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/FawTQg29/modmenu-9.2.0.jar",
+        "sha1": "b8b1e21d42e74c1b4ea16e9846c2198dc84352bc"
+      }
+    },
+    "1.20.5": {
+      "viafabricplus": {
+        "version": "3.3.2",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/n0lN6UNH/ViaFabricPlus-3.3.2.jar",
+        "sha1": "b012676ab7bbce6a15781d2cda0a2bd0edd56db9"
+      },
+      "fabric-api": {
+        "version": "0.97.8+1.20.5",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/GCdY4I8I/fabric-api-0.97.8%2B1.20.5.jar",
+        "sha1": "cbfa74cd136f0391e8713651a80fdc9f7358c0e0"
+      },
+      "modmenu": {
+        "version": "10.0.0",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/HLa8flfl/modmenu-10.0.0.jar",
+        "sha1": "ff8c299d701db928256c0c5f06c0b90c8fe97ac4"
+      }
+    },
+    "1.20.6": {
+      "viafabricplus": {
+        "version": "3.3.2",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/n0lN6UNH/ViaFabricPlus-3.3.2.jar",
+        "sha1": "b012676ab7bbce6a15781d2cda0a2bd0edd56db9"
+      },
+      "fabric-api": {
+        "version": "0.100.8+1.20.6",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ocg4hG3t/fabric-api-0.100.8%2B1.20.6.jar",
+        "sha1": "f8a4b3a551fc5bde9a2d3e4bcac9cb21a081c828"
+      },
+      "modmenu": {
+        "version": "10.0.0",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/HLa8flfl/modmenu-10.0.0.jar",
+        "sha1": "ff8c299d701db928256c0c5f06c0b90c8fe97ac4"
+      }
+    },
+    "1.21": {
+      "viafabricplus": {
+        "version": "3.4.9",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/9aI7gGPn/ViaFabricPlus-3.4.9.jar",
+        "sha1": "33edb94ab4ca5e20bafabaead0cedc5c3c09abf0"
+      },
+      "fabric-api": {
+        "version": "0.102.0+1.21",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/oGwyXeEI/fabric-api-0.102.0%2B1.21.jar",
+        "sha1": "43035a1c6f506285a9910bc8038d1b1b925f8dd1"
+      },
+      "modmenu": {
+        "version": "11.0.5",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar",
+        "sha1": "2321d890a25b5985eba576d7cd8fe9a9c136e33d"
+      }
+    },
+    "1.21.1": {
+      "viafabricplus": {
+        "version": "3.4.9",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/9aI7gGPn/ViaFabricPlus-3.4.9.jar",
+        "sha1": "33edb94ab4ca5e20bafabaead0cedc5c3c09abf0"
+      },
+      "fabric-api": {
+        "version": "0.116.19+1.21.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
+        "sha1": "4f99f687dd94ef664b6c43f7ad038f1cf861e8cf"
+      },
+      "modmenu": {
+        "version": "11.0.5",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar",
+        "sha1": "2321d890a25b5985eba576d7cd8fe9a9c136e33d"
+      }
+    },
+    "1.21.2": {
+      "viafabricplus": {
+        "version": "3.5.3",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/aGCp2EGW/ViaFabricPlus-3.5.3.jar",
+        "sha1": "4a32cdcc328559f0fd8aed32a0676160be624d34"
+      },
+      "fabric-api": {
+        "version": "0.106.1+1.21.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/UEjZZNue/fabric-api-0.106.1%2B1.21.2.jar",
+        "sha1": "4ad6afcfb5353bf9b8ee84d744963fbe31762a93"
+      },
+      "modmenu": {
+        "version": "12.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fzwJOLlA/modmenu-12.0.1.jar",
+        "sha1": "32a4d57de36fb741d69676c158bcca1888ade384"
+      }
+    },
+    "1.21.3": {
+      "viafabricplus": {
+        "version": "3.5.3",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/aGCp2EGW/ViaFabricPlus-3.5.3.jar",
+        "sha1": "4a32cdcc328559f0fd8aed32a0676160be624d34"
+      },
+      "fabric-api": {
+        "version": "0.114.1+1.21.3",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wLq4rGsB/fabric-api-0.114.1%2B1.21.3.jar",
+        "sha1": "d1ffd05bd3bea0949ada538fa3b1aead57053330"
+      },
+      "modmenu": {
+        "version": "12.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fzwJOLlA/modmenu-12.0.1.jar",
+        "sha1": "32a4d57de36fb741d69676c158bcca1888ade384"
+      }
+    },
+    "1.21.4": {
+      "viafabricplus": {
+        "version": "4.0.5-BACKPORT",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/8sPJsNcy/ViaFabricPlus-4.0.5-BACKPORT.jar",
+        "sha1": "33470639079be5bb0369beda8c5f31e37eb390f7"
+      },
+      "fabric-api": {
+        "version": "0.119.4+1.21.4",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/p96k10UR/fabric-api-0.119.4%2B1.21.4.jar",
+        "sha1": "1c7871b6af04edc8b8f0dbad12606d67f6118a11"
+      },
+      "modmenu": {
+        "version": "13.0.4",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/qEKKsTqd/modmenu-13.0.4.jar",
+        "sha1": "b5d816f6df9ffb9af8f9c2b43dfb15d9bbfcf400"
+      }
+    },
+    "1.21.5": {
+      "viafabricplus": {
+        "version": "4.1.5",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/Vur6oCT6/ViaFabricPlus-4.1.5.jar",
+        "sha1": "d15f6969791a0e7f6503e2a528977724e75adbdb"
+      },
+      "fabric-api": {
+        "version": "0.128.2+1.21.5",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/kKEGlsne/fabric-api-0.128.2%2B1.21.5.jar",
+        "sha1": "920dea0ac4ff08f539099215eace9fda3e3fb2e3"
+      },
+      "modmenu": {
+        "version": "14.0.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/2ZvBR7XI/modmenu-14.0.2.jar",
+        "sha1": "37de7f1496d379a7df98f4b400a790ecafc005ff"
+      }
+    },
+    "1.21.6": {
+      "viafabricplus": {
+        "version": "4.2.1",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/QOIRr9HK/ViaFabricPlus-4.2.1.jar",
+        "sha1": "26b660529a3695be643adae768c100b567ecf64e"
+      },
+      "fabric-api": {
+        "version": "0.128.2+1.21.6",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/F5TVHWcE/fabric-api-0.128.2%2B1.21.6.jar",
+        "sha1": "b273a883a3864108453a5d5f0b9e4f0a870c9579"
+      },
+      "modmenu": {
+        "version": "15.0.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+        "sha1": "25230ceed86d58915532d935bae6132364b530eb"
+      }
+    },
+    "1.21.7": {
+      "viafabricplus": {
+        "version": "4.2.5",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/A9NeiMwQ/ViaFabricPlus-4.2.5.jar",
+        "sha1": "b223f5ac68c42493d655d6a093a9563e06204bdf"
+      },
+      "fabric-api": {
+        "version": "0.129.0+1.21.7",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/JntuF9Ul/fabric-api-0.129.0%2B1.21.7.jar",
+        "sha1": "60bb50ad1f7d316be9ba662e84089e1affdd44e6"
+      },
+      "modmenu": {
+        "version": "15.0.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+        "sha1": "25230ceed86d58915532d935bae6132364b530eb"
+      }
+    },
+    "1.21.8": {
+      "viafabricplus": {
+        "version": "4.2.5",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/A9NeiMwQ/ViaFabricPlus-4.2.5.jar",
+        "sha1": "b223f5ac68c42493d655d6a093a9563e06204bdf"
+      },
+      "fabric-api": {
+        "version": "0.136.1+1.21.8",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/g58ofrov/fabric-api-0.136.1%2B1.21.8.jar",
+        "sha1": "56a377bdbf4d83a90d6863ca91b4776f7f09a46b"
+      },
+      "modmenu": {
+        "version": "15.0.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/ku5NivOP/modmenu-15.0.2.jar",
+        "sha1": "25230ceed86d58915532d935bae6132364b530eb"
+      }
+    },
+    "1.21.9": {
+      "viafabricplus": {
+        "version": "4.3.0",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/X3eGsqfi/ViaFabricPlus-4.3.0.jar",
+        "sha1": "fc7deabdd7767da6701a526182f844eed52251a6"
+      },
+      "fabric-api": {
+        "version": "0.134.1+1.21.9",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar",
+        "sha1": "c1ccbf0f5d3aca7d86963677da71e700498c3c9b"
+      },
+      "modmenu": {
+        "version": "16.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/pYbFlVtR/modmenu-16.0.1.jar",
+        "sha1": "f49f423d397fa05218d0aede4e07cd878d6a81ea"
+      }
+    },
+    "1.21.10": {
+      "viafabricplus": {
+        "version": "4.3.6",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/gkZyGxMz/ViaFabricPlus-4.3.6.jar",
+        "sha1": "aac658073424471cd725f314bf3a8df7bf8782b0"
+      },
+      "fabric-api": {
+        "version": "0.138.4+1.21.10",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tV4Gc0Zo/fabric-api-0.138.4%2B1.21.10.jar",
+        "sha1": "0345c20b71007521a25b393091adeb45328d7c57"
+      },
+      "modmenu": {
+        "version": "16.0.1",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/pYbFlVtR/modmenu-16.0.1.jar",
+        "sha1": "f49f423d397fa05218d0aede4e07cd878d6a81ea"
+      }
+    },
+    "1.21.11": {
+      "viafabricplus": {
+        "version": "4.4.15",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/RM6hveoK/ViaFabricPlus-4.4.15.jar",
+        "sha1": "2ff9bda49d86f08dbb8b469c34c5ef9bca85fd25"
+      },
+      "fabric-api": {
+        "version": "0.141.7+1.21.11",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar",
+        "sha1": "e5805026aba354802b6117cc69ec483650909a73"
+      },
+      "modmenu": {
+        "version": "17.1.0-beta.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/fgxpDAZu/modmenu-17.1.0-beta.2.jar",
+        "sha1": "f1231667fbc8407aac21d4310430e1d2cdd0f16b"
+      }
+    },
+    "26.1": {
+      "viafabricplus": {
+        "version": "4.5.6",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/G5gLDVZ9/ViaFabricPlus-4.5.6.jar",
+        "sha1": "f8c403ebaa479d35473dba1f430562ea2ff81e6b"
+      },
+      "fabric-api": {
+        "version": "0.155.5+26.1.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+        "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86"
+      },
+      "modmenu": {
+        "version": "18.1.0-beta.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar",
+        "sha1": "7476c361840e07395b318cefdf13bf453821865c"
+      }
+    },
+    "26.1.1": {
+      "viafabricplus": {
+        "version": "4.5.6",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/G5gLDVZ9/ViaFabricPlus-4.5.6.jar",
+        "sha1": "f8c403ebaa479d35473dba1f430562ea2ff81e6b"
+      },
+      "fabric-api": {
+        "version": "0.155.5+26.1.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+        "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86"
+      },
+      "modmenu": {
+        "version": "18.1.0-beta.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar",
+        "sha1": "7476c361840e07395b318cefdf13bf453821865c"
+      }
+    },
+    "26.1.2": {
+      "viafabricplus": {
+        "version": "4.5.6",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/G5gLDVZ9/ViaFabricPlus-4.5.6.jar",
+        "sha1": "f8c403ebaa479d35473dba1f430562ea2ff81e6b"
+      },
+      "fabric-api": {
+        "version": "0.155.5+26.1.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+        "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86"
+      },
+      "modmenu": {
+        "version": "18.1.0-beta.2",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar",
+        "sha1": "7476c361840e07395b318cefdf13bf453821865c"
+      }
+    },
+    "26.2": {
+      "viafabricplus": {
+        "version": "5.0.3",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/wvLPUTIv/ViaFabricPlus-5.0.3.jar",
+        "sha1": "fe5fa6ba1502d97b45583a7088ade720fa3250f3"
+      },
+      "fabric-api": {
+        "version": "0.161.2+26.2",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar",
+        "sha1": "8f9e9b7263127296ff1c607b3944138599ce9919"
+      },
+      "modmenu": {
+        "version": "20.0.5",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/tYTaNv6M/modmenu-20.0.5.jar",
+        "sha1": "969992457c8ab4aeca8fa8a3bff5391c39cc277a"
+      }
+    },
+    "26.3": {
+      "viafabricplus": {
+        "version": "5.1.5",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/ddMWr0Wr/ViaFabricPlus-5.1.5.jar",
+        "sha1": "77cd6036071a2b07a8bd4a2030051a9af5153171"
+      },
+      "fabric-api": {
+        "version": "0.170.0+26.3",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+        "sha1": "da692dc95948b14896fa9b1dc1e16b6dcfeff7c9"
+      },
+      "modmenu": {
+        "version": "21.0.3",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/l3vdx2pJ/modmenu-21.0.3.jar",
+        "sha1": "fbab367242194b331a0b143e668a4bd6a0e30278"
+      }
+    },
+    "26.4": {
+      "viafabricplus": {
+        "version": "5.2.0",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/DOkce4YT/ViaFabricPlus-5.2.0.jar",
+        "sha1": "91efe424f10e4b02b3af1d382bb9367cd89479e4"
+      },
+      "fabric-api": {
+        "version": "0.170.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+        "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312"
+      },
+      "modmenu": {
+        "version": "22.0.0-rc.3",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar",
+        "sha1": "631068e0ecc6f3f5a012dbb0f05ffcbf47bc7dd6"
+      }
+    },
+    "26.4.1": {
+      "viafabricplus": {
+        "version": "5.2.2",
+        "url": "https://cdn.modrinth.com/data/rIC2XJV4/versions/LtfhykQz/ViaFabricPlus-5.2.2.jar",
+        "sha1": "d6ce113390b9bed035cbd838c18e610a62da7f7a"
+      },
+      "fabric-api": {
+        "version": "0.170.1+26.4.1",
+        "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+        "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312"
+      },
+      "modmenu": {
+        "version": "22.0.0-rc.3",
+        "url": "https://cdn.modrinth.com/data/mOgUt4GM/versions/YGfRZrvk/modmenu-22.0.0-rc.3.jar",
+        "sha1": "631068e0ecc6f3f5a012dbb0f05ffcbf47bc7dd6"
+      }
+    }
+  },
+  "neoforge": {
+    "26.1.2": {
+      "neoforge": {
+        "version": "26.1.2.97",
+        "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.2.97/neoforge-26.1.2.97-installer.jar",
+        "sha1": "664990cec6ac81c9ce7b7b33912ca846a596d7ae"
+      },
+      "vianeoforgeplus": {
+        "version": "4.5.6",
+        "url": "https://cdn.modrinth.com/data/PMtL44Ny/versions/8gz6NbOu/ViaNeoForgePlus-4.5.6.jar",
+        "sha1": "55e5eb0655d6fa6af721a2394031013b95454cb9"
+      }
+    },
+    "26.2": {
+      "neoforge": {
+        "version": "26.2.0.82",
+        "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.2.0.82/neoforge-26.2.0.82-installer.jar",
+        "sha1": "1211bac60a5b316f5f2761d0ae94a9ef05879d1e"
+      },
+      "vianeoforgeplus": {
+        "version": "5.0.1",
+        "url": "https://cdn.modrinth.com/data/PMtL44Ny/versions/cUzO80NR/ViaNeoForgePlus-5.0.1.jar",
+        "sha1": "71484b668135055903dc970e91a27c64de6f7fc5"
+      }
+    },
+    "26.3": {
+      "neoforge": {
+        "version": "26.3.0.38-beta",
+        "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.3.0.38-beta/neoforge-26.3.0.38-beta-installer.jar",
+        "sha1": "f0e2b621fb3bc656bb54d9c77b75cd6418bee475"
+      },
+      "vianeoforgeplus": {
+        "version": "5.1.4",
+        "url": "https://cdn.modrinth.com/data/PMtL44Ny/versions/yi3uEQAM/ViaNeoForgePlus-5.1.4.jar",
+        "sha1": "4b75961431c9f19f3cfa92c544dfa2c7c284bd01"
+      }
+    },
+    "26.4.1": {
+      "neoforge": {
+        "version": "26.4.1.7-beta",
+        "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.7-beta/neoforge-26.4.1.7-beta-installer.jar",
+        "sha1": "228594e2f58f530571743ae8e07c8d8fbd3c2cd8"
+      },
+      "vianeoforgeplus": {
+        "version": "5.2.1",
+        "url": "https://cdn.modrinth.com/data/PMtL44Ny/versions/UhYNXqOG/ViaNeoForgePlus-5.2.1.jar",
+        "sha1": "da8e56ae22c2a4421ac0753f1a551c6919252201"
+      }
+    }
+  }
+}

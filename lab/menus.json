@@ -1,0 +1,716 @@
+{
+ "ornithe": {
+  "b1.7": [
+   {
+    "version": "0.5.0+mcb1.7.3",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/waXfar2S/modmenu-0.5.0%2Bmcb1.7.3.jar",
+    "sha1": "309945e5f501c6ac1269804c2372029ebfbdd809"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "b1.7.2": [
+   {
+    "version": "0.5.0+mcb1.7.3",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/waXfar2S/modmenu-0.5.0%2Bmcb1.7.3.jar",
+    "sha1": "309945e5f501c6ac1269804c2372029ebfbdd809"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "b1.7.3": [
+   {
+    "version": "0.5.0+mcb1.7.3",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/waXfar2S/modmenu-0.5.0%2Bmcb1.7.3.jar",
+    "sha1": "309945e5f501c6ac1269804c2372029ebfbdd809"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "b1.8": [
+   {
+    "version": "0.5.0+mcb1.8.1",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/W31Bc7qI/modmenu-0.5.0%2Bmcb1.8.1.jar",
+    "sha1": "7e6279f896fe8304e647ae10e656d18c71c43386"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "b1.8.1": [
+   {
+    "version": "0.5.0+mcb1.8.1",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/W31Bc7qI/modmenu-0.5.0%2Bmcb1.8.1.jar",
+    "sha1": "7e6279f896fe8304e647ae10e656d18c71c43386"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.0": [
+   {
+    "version": "0.5.0+mc1.0.0",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/nKKvL5xY/modmenu-0.5.0%2Bmc1.0.0.jar",
+    "sha1": "567600274b0d620a18ccff00c796d96e83594209"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.1": [
+   {
+    "version": "0.5.0+mc1.1",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/AyT9wKKQ/modmenu-0.5.0%2Bmc1.1.jar",
+    "sha1": "c85bcd54c1c3a0d64ea8a13a95752b059c85d5b7"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.2.1": [
+   {
+    "version": "0.5.0+mc1.2.5",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/llTcfvp6/modmenu-0.5.0%2Bmc1.2.5.jar",
+    "sha1": "36ed9e69326302a4015ea63ae54db03fbddd8d80"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.2.2": [
+   {
+    "version": "0.5.0+mc1.2.5",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/llTcfvp6/modmenu-0.5.0%2Bmc1.2.5.jar",
+    "sha1": "36ed9e69326302a4015ea63ae54db03fbddd8d80"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.2.3": [
+   {
+    "version": "0.5.0+mc1.2.5",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/llTcfvp6/modmenu-0.5.0%2Bmc1.2.5.jar",
+    "sha1": "36ed9e69326302a4015ea63ae54db03fbddd8d80"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.2.4": [
+   {
+    "version": "0.5.0+mc1.2.5",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/llTcfvp6/modmenu-0.5.0%2Bmc1.2.5.jar",
+    "sha1": "36ed9e69326302a4015ea63ae54db03fbddd8d80"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.2.5": [
+   {
+    "version": "0.5.0+mc1.2.5",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/llTcfvp6/modmenu-0.5.0%2Bmc1.2.5.jar",
+    "sha1": "36ed9e69326302a4015ea63ae54db03fbddd8d80"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.3.1": [
+   {
+    "version": "0.5.0+mc1.3.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/1gHkqNie/modmenu-0.5.0%2Bmc1.3.2.jar",
+    "sha1": "1cd295893c4c553e0e4fc61a55959133f281a422"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.3.2": [
+   {
+    "version": "0.5.0+mc1.3.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/1gHkqNie/modmenu-0.5.0%2Bmc1.3.2.jar",
+    "sha1": "1cd295893c4c553e0e4fc61a55959133f281a422"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.4.2": [
+   {
+    "version": "0.5.0+mc1.4.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/SjNrGta9/modmenu-0.5.0%2Bmc1.4.7.jar",
+    "sha1": "0ce2bd3d0d20a569873d216422c79d81de1e76cc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.4.4": [
+   {
+    "version": "0.5.0+mc1.4.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/SjNrGta9/modmenu-0.5.0%2Bmc1.4.7.jar",
+    "sha1": "0ce2bd3d0d20a569873d216422c79d81de1e76cc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.4.5": [
+   {
+    "version": "0.5.0+mc1.4.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/SjNrGta9/modmenu-0.5.0%2Bmc1.4.7.jar",
+    "sha1": "0ce2bd3d0d20a569873d216422c79d81de1e76cc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.4.6": [
+   {
+    "version": "0.5.0+mc1.4.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/SjNrGta9/modmenu-0.5.0%2Bmc1.4.7.jar",
+    "sha1": "0ce2bd3d0d20a569873d216422c79d81de1e76cc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.4.7": [
+   {
+    "version": "0.5.0+mc1.4.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/SjNrGta9/modmenu-0.5.0%2Bmc1.4.7.jar",
+    "sha1": "0ce2bd3d0d20a569873d216422c79d81de1e76cc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.5.1": [
+   {
+    "version": "0.5.0+mc1.5.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/UX23kSmC/modmenu-0.5.0%2Bmc1.5.2.jar",
+    "sha1": "e9926db93bbfbf71bb96805e0d36016bad4ab8bc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.5.2": [
+   {
+    "version": "0.5.0+mc1.5.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/UX23kSmC/modmenu-0.5.0%2Bmc1.5.2.jar",
+    "sha1": "e9926db93bbfbf71bb96805e0d36016bad4ab8bc"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.6.1": [
+   {
+    "version": "0.5.0+mc1.6.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/scBQIxoy/modmenu-0.5.0%2Bmc1.6.4.jar",
+    "sha1": "c57cea9a5aee7e8c5b470ad83ebfa5291f8fb112"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.6.2": [
+   {
+    "version": "0.5.0+mc1.6.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/scBQIxoy/modmenu-0.5.0%2Bmc1.6.4.jar",
+    "sha1": "c57cea9a5aee7e8c5b470ad83ebfa5291f8fb112"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.6.4": [
+   {
+    "version": "0.5.0+mc1.6.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/scBQIxoy/modmenu-0.5.0%2Bmc1.6.4.jar",
+    "sha1": "c57cea9a5aee7e8c5b470ad83ebfa5291f8fb112"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.2": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.3": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.4": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.5": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.6": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.7": [
+   {
+    "version": "0.5.0+mc1.7.7",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/w7lhamZA/modmenu-0.5.0%2Bmc1.7.7.jar",
+    "sha1": "4504ac727bbb91e453e51fd6689684915a399b1f"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.8": [
+   {
+    "version": "0.5.0+mc1.7.9",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/cBr1UZqE/modmenu-0.5.0%2Bmc1.7.9.jar",
+    "sha1": "7e75b94763e5d096e028a4e5a4abaa08aed7e795"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.9": [
+   {
+    "version": "0.5.0+mc1.7.9",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/cBr1UZqE/modmenu-0.5.0%2Bmc1.7.9.jar",
+    "sha1": "7e75b94763e5d096e028a4e5a4abaa08aed7e795"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.7.10": [
+   {
+    "version": "0.5.0+mc1.7.10",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/ZP3Cqrut/modmenu-0.5.0%2Bmc1.7.10.jar",
+    "sha1": "73454af8fa2e06a7e414e217e595804d324d99d0"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8": [
+   {
+    "version": "0.5.0+mc1.8.1",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/QG8JruTd/modmenu-0.5.0%2Bmc1.8.1.jar",
+    "sha1": "0968eb17d8bb6cffda2f7fda879cd95941cbd94c"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.1": [
+   {
+    "version": "0.5.0+mc1.8.1",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/QG8JruTd/modmenu-0.5.0%2Bmc1.8.1.jar",
+    "sha1": "0968eb17d8bb6cffda2f7fda879cd95941cbd94c"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.2": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.3": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.4": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.5": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.6": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.7": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.8": [
+   {
+    "version": "0.5.0+mc1.8.8",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/kzPM46zO/modmenu-0.5.0%2Bmc1.8.8.jar",
+    "sha1": "e7790c82598c51eba9a08c4366e458124e316630"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.8.9": [
+   {
+    "version": "0.5.0+mc1.8.9",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/71EHHNXc/modmenu-0.5.0%2Bmc1.8.9.jar",
+    "sha1": "9a00d331a8dfe2f478bf6b5ae834f260bc03dbc0"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.9": [
+   {
+    "version": "0.5.0+mc1.9.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/H01ua58p/modmenu-0.5.0%2Bmc1.9.4.jar",
+    "sha1": "bb32d128710e73dac1577b7baa8e96bec12bc56b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.9.1": [
+   {
+    "version": "0.5.0+mc1.9.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/H01ua58p/modmenu-0.5.0%2Bmc1.9.4.jar",
+    "sha1": "bb32d128710e73dac1577b7baa8e96bec12bc56b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.9.2": [
+   {
+    "version": "0.5.0+mc1.9.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/H01ua58p/modmenu-0.5.0%2Bmc1.9.4.jar",
+    "sha1": "bb32d128710e73dac1577b7baa8e96bec12bc56b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.9.3": [
+   {
+    "version": "0.5.0+mc1.9.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/H01ua58p/modmenu-0.5.0%2Bmc1.9.4.jar",
+    "sha1": "bb32d128710e73dac1577b7baa8e96bec12bc56b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.9.4": [
+   {
+    "version": "0.5.0+mc1.9.4",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/H01ua58p/modmenu-0.5.0%2Bmc1.9.4.jar",
+    "sha1": "bb32d128710e73dac1577b7baa8e96bec12bc56b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.10": [
+   {
+    "version": "0.5.0+mc1.10.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/3JLZqbtr/modmenu-0.5.0%2Bmc1.10.2.jar",
+    "sha1": "b8f2552aa18fd495aa4ebe48610930a59cc56eb3"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.10.1": [
+   {
+    "version": "0.5.0+mc1.10.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/3JLZqbtr/modmenu-0.5.0%2Bmc1.10.2.jar",
+    "sha1": "b8f2552aa18fd495aa4ebe48610930a59cc56eb3"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.10.2": [
+   {
+    "version": "0.5.0+mc1.10.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/3JLZqbtr/modmenu-0.5.0%2Bmc1.10.2.jar",
+    "sha1": "b8f2552aa18fd495aa4ebe48610930a59cc56eb3"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.11": [
+   {
+    "version": "0.5.0+mc1.11.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/sUg2GdsQ/modmenu-0.5.0%2Bmc1.11.2.jar",
+    "sha1": "e715c14bab62d193db17f296e39a857e4385180b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.11.1": [
+   {
+    "version": "0.5.0+mc1.11.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/sUg2GdsQ/modmenu-0.5.0%2Bmc1.11.2.jar",
+    "sha1": "e715c14bab62d193db17f296e39a857e4385180b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.11.2": [
+   {
+    "version": "0.5.0+mc1.11.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/sUg2GdsQ/modmenu-0.5.0%2Bmc1.11.2.jar",
+    "sha1": "e715c14bab62d193db17f296e39a857e4385180b"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.12": [
+   {
+    "version": "0.5.0+mc1.12.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/tyCnVRwr/modmenu-0.5.0%2Bmc1.12.2.jar",
+    "sha1": "3090712eacc02a348a2dff6cacff581c69ed3f96"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.12.1": [
+   {
+    "version": "0.5.0+mc1.12.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/tyCnVRwr/modmenu-0.5.0%2Bmc1.12.2.jar",
+    "sha1": "3090712eacc02a348a2dff6cacff581c69ed3f96"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ],
+  "1.12.2": [
+   {
+    "version": "0.5.0+mc1.12.2",
+    "url": "https://cdn.modrinth.com/data/LIGlLgiL/versions/tyCnVRwr/modmenu-0.5.0%2Bmc1.12.2.jar",
+    "sha1": "3090712eacc02a348a2dff6cacff581c69ed3f96"
+   },
+   {
+    "version": "0.28.0",
+    "url": "https://cdn.modrinth.com/data/EHGtwpJv/versions/k2srwhb5/ornithe-standard-libraries-0.28.0.jar",
+    "sha1": "48e4285a9fa654bf7f56c5884baa6bae5d66fa03"
+   }
+  ]
+ },
+ "babric": {
+  "b1.7.3": [
+   {
+    "version": "1.1.1",
+    "url": "https://cdn.modrinth.com/data/vf3X9pHM/versions/eqQFtReE/modmenu-1.1.1.jar",
+    "sha1": "b86962039541a9f9304dc1790c6044ddb3f0b683"
+   },
+   {
+    "version": "3.2.5",
+    "url": "https://cdn.modrinth.com/data/rFeWTq4G/versions/OWPc554s/GlassConfigAPI-3.2.5.jar",
+    "sha1": "ecb1e349a33cab9a9d3a348ce1160ca55f42d1f0"
+   },
+   {
+    "version": "1.0.7",
+    "url": "https://cdn.modrinth.com/data/2r34vF2R/versions/IrykFyJd/glass-networking-1.0.7.jar",
+    "sha1": "93d1f7d97ca22228ad8d5c0a12dc7e3f23b679ec"
+   }
+  ]
+ },
+ "legacy-fabric": {
+  "1.8.9": [
+   {
+    "version": "1.1.0",
+    "url": "https://cdn.modrinth.com/data/XzTYkVLx/versions/r7PigOJk/legacy-modmenu-1.1.0.jar",
+    "sha1": "85ed4b320211a7592df97a013a27de171be3e870"
+   }
+  ]
+ }
+}

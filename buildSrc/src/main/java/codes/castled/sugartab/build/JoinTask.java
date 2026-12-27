@@ -286,7 +286,11 @@ public abstract class JoinTask extends DefaultTask {
             mod.addProperty("accessWidener", PackTask.ACCESS_FABRIC);
             mod.add("mixins", PackTask.array(List.of(PackTask.MIXINS)));
             JsonObject menu = new JsonObject(), custom = new JsonObject();
-            menu.addProperty("parent", "sugartab");
+            if (this.getLoader().get().equals("legacy-fabric")) { // its Mod Menu would show something without a name in place of a parent
+                menu.add("badges", PackTask.array(List.of("library")));
+            } else {
+                menu.addProperty("parent", "sugartab");
+            }
             custom.add("modmenu", menu);
             mod.add("custom", custom);
             part.getValue().put("fabric.mod.json", PackTask.json(mod));

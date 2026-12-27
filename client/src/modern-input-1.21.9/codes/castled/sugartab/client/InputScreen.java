@@ -33,7 +33,7 @@ abstract class InputScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
-        if (event.button() == 0) {
+        if (event.button() == Keys.LEFT_BUTTON) {
             this.click((int) event.x(), (int) event.y());
         }
         return true;

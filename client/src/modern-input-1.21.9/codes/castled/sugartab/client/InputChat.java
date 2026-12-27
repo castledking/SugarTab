@@ -23,7 +23,7 @@ abstract class InputChat extends ChatScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
-        return event.button() == 0 && this.click((int) event.x(), (int) event.y()) || super.mouseClicked(event, twice);
+        return event.button() == Keys.LEFT_BUTTON && this.click((int) event.x(), (int) event.y()) || super.mouseClicked(event, twice);
     }
 
     @Override

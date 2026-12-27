@@ -4,8 +4,10 @@ import codes.castled.sugartab.Chat;
 import codes.castled.sugartab.SettingsView;
 import com.mojang.blaze3d.platform.InputConstants;
 
-/** The numbers of the keys, which are other ones in each generation of the game. */
+/** The numbers of keys and buttons, which are other ones in each generation of the game. */
 final class Keys {
+    static final int LEFT_BUTTON = InputConstants.MOUSE_BUTTON_LEFT;
+
     private Keys() {
     }
 
