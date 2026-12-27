@@ -1,5 +1,10 @@
 name: Build SugarTab
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -20,8 +25,8 @@ jobs:
         run: ./gradlew --no-daemon build -PposeidonApi="$RUNNER_TEMP/poseidon.jar"
       - uses: actions/upload-artifact@v4
         with:
-          name: SugarTab-development
+          name: SugarTab
           if-no-files-found: error
           path: |
             build/mods/*.jar
-            beta-server/build/libs/*.jar
+            build/release.json

@@ -7,13 +7,11 @@
   <a href="https://castled.codes"><img alt="CASTLED CODEX" src="https://castled.codes/assets/logo-banner.png" width="140" height="35"></a>
 </p>
 
-SugarTab brings the command completion of modern Minecraft to old versions. Type `/` and a list opens, the way it has since 1.13, on clients from Beta 1.7.3 to 1.12.2.
+SugarTab brings the command completion of modern Minecraft to old versions. Type `/` and a list opens, the way it has since 1.13, on clients from Beta 1.0 to 1.12.2.
 
-> **SugarTab is in development, and there is nothing to download yet.** A Minecraft version is listed here once it has been tested in the real game, not when it merely compiles.
->
 > Looking for the Axion Paper plugin? It used to be on this page and is now at [castled.codes/axion](https://castled.codes/axion).
 
-## What it will do
+## What it does
 
 - Open a list of commands and arguments while you type.
 - Show the rest of the selected suggestion behind the cursor.
@@ -30,6 +28,7 @@ Lines, colors, delay and every single feature can be changed in the game with `/
 | Server | What you get |
 | --- | --- |
 | Any server | Player names, and the commands you already used. |
+| Beta 1.7.3 servers with the [companion plugin](https://modrinth.com/mod/sugartab/version/1.0.0+bukkit) | The names of plugin commands too. |
 | Servers for 1.3 and newer | The server's own Tab answers, shown as a list. The server needs nothing for this. |
 | [Sugarcane](https://github.com/castledking/Sugarcane) | Everything: argument types, colors, tooltips, errors, and updates when your permissions change. |
 
@@ -37,21 +36,18 @@ SugarTab asks first. A server that does not know it never gets confused, and a p
 
 Servers only suggest what you are allowed to use.
 
-## Planned versions
+## Which file do I need?
 
-Each loader gets its own file.
+**There is one for each loader, and it covers every version in its row.** Put it in the `mods` folder of your game. Servers need nothing.
 
-| Minecraft | Loaders |
+| Loader | Minecraft |
 | --- | --- |
-| Beta 1.7.3 | Babric, Ornithe |
-| Beta 1.8.1 to 1.2.5 | Ornithe |
-| 1.3 to 1.6.4 | Ornithe, Legacy Fabric |
-| 1.7.10 | Forge, Ornithe, Legacy Fabric |
-| 1.8.9 | Forge, Ornithe, Legacy Fabric |
-| 1.9 to 1.11.2 | Ornithe, and Legacy Fabric or Forge where they exist |
-| 1.12.2 | Forge, Ornithe, Legacy Fabric |
+| [Ornithe](https://ornithemc.net) | Every release from Beta 1.0 to 1.12.2 |
+| [Legacy Fabric](https://legacyfabric.net) | 1.3.1 to 1.8.9 except 1.7.9, and 1.9.4, 1.10.2, 1.11.2, 1.12.2 |
+| [Forge](https://files.minecraftforge.net) | 1.7.10, 1.8, 1.8.8, 1.8.9, 1.9, 1.9.4, 1.10, 1.10.2, 1.11, 1.11.2, 1.12, 1.12.1, 1.12.2 |
+| [Babric](https://babric.github.io) | Beta 1.7.3 |
 
-1.8.9 and 1.12.2 come first, then Beta 1.7.3.
+Every version was played in the real game before it was listed here. See [what was tested](https://github.com/castledking/SugarTab/blob/main/docs/compatibility.md).
 
 ## Questions
 
