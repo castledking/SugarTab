@@ -1,6 +1,7 @@
 """Gets everything that a client or a server of an old version needs. Runs outside of the sandbox, and starts nothing."""
 import hashlib
 import json
+import os
 import shutil
 import urllib.request
 import zipfile
@@ -17,7 +18,7 @@ def get(url, sha1=None):
     file = CACHE / url.split("//", 1)[1].replace(":", "_").replace("?", "_")
     if not file.exists():
         file.parent.mkdir(parents=True, exist_ok=True)
-        part = file.with_name(file.name + ".part")
+        part = file.with_name(f"{file.name}.{os.getpid()}.part")
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "generic-client"}), timeout=120) as answer:
             part.write_bytes(answer.read())
         part.rename(file)
@@ -47,7 +48,7 @@ def allowed(library):
     return result
 
 
-def client(version, loader, out):
+def client(version, loader, out, launcher="fabric-loader", launcher_version=LOADER):
     """What to put behind java. Everything in it is below the cache or the folder that it gets."""
     game = read(TARGETS[version]["json"])
     libraries, natives = {}, out / "natives"
@@ -87,9 +88,9 @@ def client(version, loader, out):
     else:
         # Mojang calls the initial release 1.0, Ornithe publishes its mappings as 1.0.0.
         ornithe = TARGETS[version]["feather"].split("+")[0]
-        base = f"https://meta.ornithemc.net/v3/versions/gen2/fabric-loader/{ornithe}/{LOADER}/profile/json" if loader == "ornithe" else f"https://meta.legacyfabric.net/v2/versions/loader/{version}/{LOADER}/profile/json"
+        base = f"https://meta.ornithemc.net/v3/versions/gen2/{launcher}/{ornithe}/{launcher_version}/profile/json" if loader == "ornithe" else f"https://meta.legacyfabric.net/v2/versions/loader/{version}/{launcher_version}/profile/json"
         if loader == "babric":
-            base = f"https://meta.babric.glass-launcher.net/v2/versions/loader/{version}/{LOADER}/profile/json"
+            base = f"https://meta.babric.glass-launcher.net/v2/versions/loader/{version}/{launcher_version}/profile/json"
         profile = read(base)
         if version.startswith("b") or game["assets"] == "pre-1.6":
             # The obsolete LaunchWrapper came with its own ASM. Knot brings both already.
@@ -125,9 +126,8 @@ def forge_library(library):
 
 
 def vanilla_server(version):
-    server = read(TARGETS[version]["json"])["downloads"].get("server")
-    if not server:
-        raise SystemExit("No vanilla server in the game manifest. Pass a server jar with --server or use --boot-only.")
+    """From Mojang, or the original from an archive when they don't offer it anymore. A few were never archived, so servers.json has one that speaks the same protocol."""
+    server = read(TARGETS[version]["json"])["downloads"].get("server") or json.loads((ROOT / "lab/servers.json").read_text())[version]
     return get(server["url"], server["sha1"])
 
 

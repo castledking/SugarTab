@@ -1,11 +1,10 @@
-# Early client tests
+# The lab
 
-Build the mod first. From the repository root, pass an existing accepted EULA file and a new output directory.
+[play.py](play.py) starts a real client and a real server in a sandbox and plays through the mod. [Running the lab](../docs/compatibility.md#running-the-lab) has the commands.
 
-```sh
-python3 -B lab/play.py /path/to/eula.txt lab/run/early-123 1.2.3 ornithe --server fixture
-```
+Build the mods first. Without `--server` the client joins the vanilla server of its version. Mojang offers no servers before 1.2.5, so [servers.json](servers.json) has originals from the [Omniarchive](https://omniarchive.uk) with their checksums. A few were never archived. Those entries point to another version with the same protocol.
 
-For 1.0, 1.1 and 1.2.1–1.2.3 the Mojang manifests omit the server download. The loopback fixture runs inside the lab sandbox. It gives the real client two tab-list entries and enough login data to open chat. The test checks local commands, keyboard selection, names, chat delivery and history. Its `result.json` records `fixture`. This leaves gameplay and compatibility with the original server unverified.
-
-Use `--server /path/to/server.jar` for a native pre-1.3 server or `--boot-only` to record just the client startup. From 1.2.5 onward the default uses the matching vanilla server.
+- `--server /path/to/server.jar` uses another server before 1.3.
+- `--launcher fabric-loader:0.17.3` or `quilt-loader:0.30.2` uses another loader release.
+- `--boot-only` checks only that the game starts with the mod.
+- `--server fixture` replaces the server of 1.0 to 1.2.3 with a small [test peer](early.py), for work without the archive.

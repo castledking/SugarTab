@@ -127,11 +127,12 @@ class Client(Child):
 
     def chat(self, text="", key="t"):
         """Opens a new chat with this text."""
-        for _ in range(3):
-            if self.state().get("chat") != "open":
+        for _ in range(3):  # the first Escape may only close the list
+            before = self.state()
+            if before.get("chat") != "open":
                 break
             self.keys("Escape")
-            time.sleep(.15)
+            self.expect("Escape closes the list or the chat", lambda s: s["chat"] != "open" or s["open"] != before["open"])
         self.keys(key)
         self.expect("The chat is open", lambda s: s["chat"] == "open")
         if text:
@@ -270,6 +271,43 @@ def beta(client, server, steps, fixture=False):
     client.expect("Used command", lambda s: "help" in s["list"])
     client.picture("history")
     steps.append("command history")
+
+    client.chat("/sugartab ")
+    state = client.expect("The list is on the screen", lambda s: s["open"] == "true" and len(s["list"]) > 12 and int(s["place"].split(",")[2]) > 0)
+    left, top = map(int, state["place"].split(",")[:2])
+    client.point(left + 10, top + 6)
+    client.point(left + 10, top + 18)
+    client.expect("The mouse selects", lambda s: s["selected"] == "1")
+    for _ in range(3):
+        client.x("click", 5)
+        time.sleep(.1)
+    state = client.expect("The wheel scrolls", lambda s: s["selected"] == "3")
+    client.picture("scrolled")
+    client.x("click", 1)
+    client.expect("A click takes the second visible row", lambda s: s["text"] == "/sugartab " + state["list"][4])
+    steps.append("mouse and wheel")
+    client.chat("/sug")
+    client.expect("The list before Escape", lambda s: s["open"] == "true")
+    client.keys("Escape")
+    client.expect("Escape closes only the list", lambda s: s["open"] == "false" and s["chat"] == "open")
+    client.keys("Escape")
+    client.expect("Escape closes the chat", lambda s: s["chat"] == "closed")
+    steps.append("Escape")
+
+    client.chat("/sugartab enabled false")
+    client.keys("Return")
+    client.expect("Closed", lambda s: s["chat"] == "closed")
+    client.chat("/sug")
+    time.sleep(1)
+    client.expect("No list when it is off", lambda s: s["open"] == "false" and s["text"] == "/sug")
+    client.picture("off")
+    client.keys("Escape")
+    client.chat("/sugartab enabled true")
+    client.keys("Return")
+    client.chat("/sug")
+    client.expect("On again", lambda s: s["list"] == ["sugartab"])
+    client.keys("Escape", "Escape")
+    steps.append("off and on")
     if Path("/lab/server/plugins/SugarTabBeta.jar").exists():
         client.chat("/stsync 1")
         client.keys("Return")
@@ -437,20 +475,24 @@ def main():
     parser.add_argument("eula", type=lambda p: Path(p).resolve(), help="an accepted eula.txt")
     parser.add_argument("out", type=lambda p: Path(p).resolve())
     parser.add_argument("version", choices=parts.TARGETS)
-    parser.add_argument("loader")
-    parser.add_argument("--server", default="vanilla", help="vanilla, fixture (1.0–1.2.3), a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("loader", choices=sorted({loader for target in parts.TARGETS.values() for loader in target["loaders"]}))
+    parser.add_argument("--server", default="vanilla", help="vanilla, a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
+    parser.add_argument("--launcher", default=f"fabric-loader:{parts.LOADER}", help="another release for the Fabric-based loaders, or quilt-loader:<release> for Ornithe")
     parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
     args = parser.parse_args()
     args.out.mkdir(parents=True)
-    mod = next(iter(sorted((parts.ROOT / "build/mods").glob(f"*-{args.version}-{args.loader}.jar"))), None)
+    mod = next(iter(sorted((parts.ROOT / "build/mods").glob(f"*+{args.loader}.jar"))), None)
     if mod is None:
         raise SystemExit("Build the mods first")
     server = args.out / "server"
     server.mkdir()
     shutil.copyfile(args.eula, server / "eula.txt")
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
+    if args.version == "1.0":  # this server crashes without them
+        settings = server / "server.properties"
+        settings.write_text(settings.read_text().replace("generate-structures=false\n", ""))
     if args.boot_only:
         backend = None
     elif args.server == "fixture":
@@ -471,9 +513,9 @@ def main():
             settings.write("allow-nether=false\nserver-port=25565\n")
         backend = dict(java=[os.environ["JAVA_HOME"] + "/bin/java"], beta=True, permissions=True,
                        command=["whoami", "retrocommands.command.whoami"], launch=["-cp", "libs/*:BetaServer.jar", "net.fabricmc.loader.impl.launch.knot.KnotServer"])
-    elif args.version.startswith("b") or ("beta" in parts.TARGETS[args.version]["layers"] and args.server != "vanilla"):
+    elif "beta" in parts.TARGETS[args.version]["layers"] and args.server != "vanilla":
         if not Path(args.server).is_file():
-            raise SystemExit("Pass a native server jar with --server or use --boot-only")
+            raise SystemExit("Pass a native server jar with --server")
         shutil.copyfile(args.server, server / "server.jar")
         if args.companion:
             (server / "plugins").mkdir()
@@ -502,7 +544,7 @@ def main():
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
         backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=bool(args.permissions))
-    plan = dict(client=dict(parts.client(args.version, args.loader, args.out), mod=str(mod)), server=backend)
+    plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *args.launcher.split(":")), mod=str(mod)), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)
     box = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64", "--symlink", "usr/bin", "/bin",

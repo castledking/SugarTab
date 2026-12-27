@@ -1,0 +1,130 @@
+{
+  "b1.0": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.0/b1.0.jar",
+    "sha1": "582fa899199e9eb5d739806db4f4f06655edff3a"
+  },
+  "b1.0_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.0/b1.0_01.jar",
+    "sha1": "5270b250d8a1c48f170d53b4b3874b01c55ec72c"
+  },
+  "b1.0.2": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.0/b1.0_01.jar",
+    "sha1": "5270b250d8a1c48f170d53b4b3874b01c55ec72c"
+  },
+  "b1.1_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.1/b1.1_01.jar",
+    "sha1": "7f320f1b89795924ab1a82234b5b3db8106a2595"
+  },
+  "b1.1_02": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.1/b1.1_02.jar",
+    "sha1": "cc1bc7e0f46541053d5111e0dddd5c58286f2d5e"
+  },
+  "b1.2": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.2/b1.2.jar",
+    "sha1": "2385685c0f1369eb2069858681ee6725ea4a4e7e"
+  },
+  "b1.2_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.2/b1.2_01.jar",
+    "sha1": "4f2a8d6035dd8bde767b91613cd9ea03c65b465a"
+  },
+  "b1.2_02": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.2/b1.2_01.jar",
+    "sha1": "4f2a8d6035dd8bde767b91613cd9ea03c65b465a"
+  },
+  "b1.3b": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.3/b1.3-1731.jar",
+    "sha1": "5cc2aa79b477761cd229d1c3075a6a3afb2bc3ce"
+  },
+  "b1.3_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.3/b1.3-1731.jar",
+    "sha1": "5cc2aa79b477761cd229d1c3075a6a3afb2bc3ce"
+  },
+  "b1.4": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.4/b1.4.jar",
+    "sha1": "b6e923a3438711a9a9c438ee6eb996a6f37950ef"
+  },
+  "b1.4_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.4/b1.4_01.jar",
+    "sha1": "0b34fedf13b96829d256d722ebb966c55f893b45"
+  },
+  "b1.5": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.5/b1.5.jar",
+    "sha1": "5bef896515c1d6fbbdef9976b95c6a23534e4eb1"
+  },
+  "b1.5_01": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.5/b1.5_01.jar",
+    "sha1": "959fae45253fce44b7db37b594f2ebd8d670dd22"
+  },
+  "b1.6": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.jar",
+    "sha1": "0adfbfb0ed16cce54c131d98fe50c911c86a9d9c"
+  },
+  "b1.6.1": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.1.jar",
+    "sha1": "9dbf061d310e96bcd808a8b1705196fbd0b5a081"
+  },
+  "b1.6.2": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.2.jar",
+    "sha1": "130efd76373c39b87c6fe14215ed820d67e5278c"
+  },
+  "b1.6.3": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.3.jar",
+    "sha1": "7a6bdde77bfa74e3ec24277ad3e72080e1f43d7e"
+  },
+  "b1.6.4": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.4.jar",
+    "sha1": "730f8d9484f8441816c89fa7093fc34bac98eb57"
+  },
+  "b1.6.5": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.5.jar",
+    "sha1": "781e69c6881626f77c9f168ae4f307ae1422552e"
+  },
+  "b1.6.6": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.6/b1.6.6.jar",
+    "sha1": "e6c5db853f3b019599c24ce3d97b45bb7d8e02bd"
+  },
+  "b1.7": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.jar",
+    "sha1": "0d841f7f651822120650a2e700832626f8206d89"
+  },
+  "b1.7.2": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.2.jar",
+    "sha1": "ee32a882e364c0021060853f5fcdf1b83e985904"
+  },
+  "b1.7.3": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.7/b1.7.3.jar",
+    "sha1": "2f90dc1cb5ca7e9d71786801b307390a67fcf954"
+  },
+  "b1.8": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.8/b1.8.jar",
+    "sha1": "8cdfd85eaebfb1f0c70fd4b2d5301a547e2d4caa"
+  },
+  "b1.8.1": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-beta/b1.8/b1.8.1.jar",
+    "sha1": "79c4f3dc88d06db359dbf5cfedbbbd120d73bf4f"
+  },
+  "1.0": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.0.0/1.0.0.jar",
+    "sha1": "38cafa1bf1e927c5cdb4cfb8cc6a34dfdcfab2b8"
+  },
+  "1.1": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.1/1.1.jar",
+    "sha1": "3dbadea4e8a0923ac5fde9f4b9e98a244ea2589a"
+  },
+  "1.2.1": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.2/1.2.1.jar",
+    "sha1": "50bbca507680a248c4d8e965c800593dc5853026"
+  },
+  "1.2.2": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.2/1.2.2.jar",
+    "sha1": "673f50223b363c4c474d520c99104bd8481f0ce6"
+  },
+  "1.2.3": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.2/1.2.3.jar",
+    "sha1": "d0e0dab53361e16e154f5b6cba2a7d8e4323fb8e"
+  },
+  "1.2.4": {
+    "url": "https://vault.omniarchive.uk/archive/java/server-release/1.2/1.2.4.jar",
+    "sha1": "ab5203296605bdb3a020b8b4ea6c8d03fd3a3e66"
+  }
+}
