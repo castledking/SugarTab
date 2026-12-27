@@ -44,7 +44,8 @@ Run `./gradlew build` with JDK 25. It writes one mod for each loader to `build/m
 - [core](core) contains the shared engine, renderer, configuration and [protocol](docs/protocol.md).
 - [client](client) contains game adapters, Forge events, a ModLoader mod for the oldest Forge, and mixins for the other loaders.
 - [buildSrc](buildSrc) maps the targets in [targets.json](targets.json), verifies them and joins them into one jar per loader.
-- [release](release) makes the draft release for a tag such as `v1.0.0` and has the uploads to Modrinth and CurseForge.
 - [lab](lab) drives real clients and servers in an isolated Linux sandbox. See [reproduction instructions](docs/compatibility.md#running-the-lab).
+
+Releases come from the Release Automation workflow of [CASTLEDCODEX](https://github.com/castledking/CASTLEDCODEX/tree/main/.release-automation#sugartab), which also has the [release notes and page texts](https://github.com/castledking/CASTLEDCODEX/tree/main/docs/SugarTab).
 
 SugarTab is licensed under [GPL-3.0-only](LICENSE).
