@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /** Everything that is the same in all versions of the game. There is one for each running game. */
 public final class SugarTab {
     /** The build reads this line too. */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "1.0.0";
 
     private static final Pattern NAME = Pattern.compile("[.*+!~-]?\\w{1,16}"); // proxies for Bedrock players put something in front
 

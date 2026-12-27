@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class MinecraftMixin {
     @Inject(method = "tick", at = @At("RETURN"))
     private void sugartab$tick(CallbackInfo info) {
-        SugarTabClient.tick("fabric");
+        SugarTabClient.tick((Minecraft) (Object) this, "fabric");
     }
 
     @ModifyVariable(method = "openScreen", at = @At("HEAD"), argsOnly = true)

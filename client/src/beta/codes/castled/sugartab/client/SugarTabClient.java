@@ -68,8 +68,8 @@ public final class SugarTabClient implements Game {
         this.mod = new SugarTab(Config.load(game.gameDir.toPath().resolve("config/sugartab.properties")), this, MinecraftVersion.GAME + " " + loader);
     }
 
-    public static void tick(String loader) {
-        if (instance == null) instance = new SugarTabClient(Minecraft.INSTANCE, loader);
+    public static void tick(Minecraft game, String loader) {
+        if (instance == null) instance = new SugarTabClient(game, loader);
         if (instance.world != instance.game.world) {
             if (instance.world != null) instance.mod.left();
             instance.receiveUntil = 0;

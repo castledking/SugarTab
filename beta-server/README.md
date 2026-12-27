@@ -8,7 +8,7 @@ Build with JDK 25 and an absolute path to a Poseidon jar. The server is a compil
 ./gradlew -PposeidonApi=/path/to/poseidon.jar :beta-server:jar
 ```
 
-Put `beta-server/build/libs/sugartab-beta-server.jar` in the server's plugins folder. After the first boot, edit `plugins/SugarTabBeta/commands.txt` and restart. Each line has a registered command label, the exact plugin name and the permission required to discover the label. Add aliases individually.
+Put `build/mods/sugartab-1.0.0+bukkit.jar` in the server's plugins folder. After the first boot, edit `plugins/SugarTabBeta/commands.txt` and restart. Each line has a registered command label, the exact plugin name and the permission required to discover the label. Add aliases individually.
 
 ```
 stsync SugarTabBeta *

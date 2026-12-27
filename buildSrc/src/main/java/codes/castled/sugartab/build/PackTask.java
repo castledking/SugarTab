@@ -2,6 +2,7 @@ package codes.castled.sugartab.build;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,22 +33,17 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * Makes the finished mod for one version and one loader. Gives the compiled classes the names that the loader has while
- * the game runs, adds what the loader wants to know, and then checks that everything the mod uses is there with these
- * names. A mod that passes this has not run yet.
+ * Makes the part of a mod for one version of the game. Gives the compiled classes the names that the loader has while
+ * the game runs, adds what they need from the loader, and then checks that everything they use is there with these
+ * names. A part that passes this has not run yet. {@link JoinTask} makes a mod of all parts for the same loader.
  */
 @org.gradle.work.DisableCachingByDefault(because = "Fast enough")
 public abstract class PackTask extends DefaultTask {
+    static final String ACCESS_FORGE = "META-INF/sugartab_at.cfg", ACCESS_FABRIC = "sugartab.accesswidener", MIXINS = "sugartab.mixins.json";
+
     /** ornithe, legacy-fabric, babric or forge. */
     @Input
     public abstract Property<String> getLoader();
-
-    @Input
-    public abstract Property<String> getModVersion();
-
-    /** How the loader calls this version of the game. */
-    @Input
-    public abstract Property<String> getGameVersion();
 
     @Input
     public abstract Property<String> getFeather();
@@ -72,10 +68,6 @@ public abstract class PackTask extends DefaultTask {
 
     @InputFiles
     public abstract ConfigurableFileCollection getCore();
-
-    /** The icon and the license, with the places where they go. */
-    @InputDirectory
-    public abstract DirectoryProperty getResources();
 
     @Internal
     public abstract DirectoryProperty getCache();
@@ -133,29 +125,11 @@ public abstract class PackTask extends DefaultTask {
         this.check(before, named, after, real, files.keySet());
         TreeSet<String> access = access(after, real, forge, List.copyOf(files.keySet()));
 
-        for (java.io.File core : this.getCore()) {
-            files.putAll(Jars.read(core.toPath(), ".class"));
-        }
-        files.putAll(Jars.read(this.getResources().get().getAsFile().toPath(), ""));
-        String description = "The command completion of modern Minecraft";
         if (forge) {
-            files.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\r\nFMLAT: sugartab_at.cfg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
-            files.put("META-INF/sugartab_at.cfg", text(access));
-            JsonObject info = new JsonObject();
-            info.addProperty("modid", "sugartab");
-            info.addProperty("name", "SugarTab");
-            info.addProperty("description", description);
-            info.addProperty("version", this.getModVersion().get());
-            info.addProperty("mcversion", this.getGameVersion().get());
-            info.addProperty("url", "https://modrinth.com/mod/sugartab");
-            info.addProperty("logoFile", "/assets/sugartab/icon.png");
-            info.add("authorList", array(List.of("castledking")));
-            JsonArray list = new JsonArray();
-            list.add(info);
-            files.put("mcmod.info", new GsonBuilder().setPrettyPrinting().create().toJson(list).getBytes(StandardCharsets.UTF_8));
+            files.put(ACCESS_FORGE, text(access));
         } else {
             access.add("accessWidener v2 intermediary"); // sorts before "accessible"
-            files.put("sugartab.accesswidener", text(access));
+            files.put(ACCESS_FABRIC, text(access));
             JsonObject mixins = new JsonObject();
             mixins.addProperty("required", true);
             mixins.addProperty("minVersion", "0.8");
@@ -165,38 +139,22 @@ public abstract class PackTask extends DefaultTask {
             JsonObject injectors = new JsonObject();
             injectors.addProperty("defaultRequire", 1);
             mixins.add("injectors", injectors);
-            files.put("sugartab.mixins.json", new GsonBuilder().setPrettyPrinting().create().toJson(mixins).getBytes(StandardCharsets.UTF_8));
-            JsonObject mod = new JsonObject();
-            mod.addProperty("schemaVersion", 1);
-            mod.addProperty("id", "sugartab");
-            mod.addProperty("version", this.getModVersion().get());
-            mod.addProperty("name", "SugarTab");
-            mod.addProperty("description", description);
-            mod.add("authors", array(List.of("castledking")));
-            mod.addProperty("license", "GPL-3.0-only");
-            mod.addProperty("icon", "assets/sugartab/icon.png");
-            mod.addProperty("environment", "client");
-            JsonObject contact = new JsonObject();
-            contact.addProperty("homepage", "https://modrinth.com/mod/sugartab");
-            mod.add("contact", contact);
-            mod.addProperty("accessWidener", "sugartab.accesswidener");
-            mod.add("mixins", array(List.of("sugartab.mixins.json")));
-            JsonObject depends = new JsonObject();
-            depends.addProperty("minecraft", this.getGameVersion().get());
-            depends.addProperty("fabricloader", ">=0.14.0");
-            mod.add("depends", depends);
-            files.put("fabric.mod.json", new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(mod).getBytes(StandardCharsets.UTF_8));
+            files.put(MIXINS, json(mixins));
         }
         Jars.write(this.getOutput().get().getAsFile().toPath(), files);
     }
 
-    private static JsonArray array(List<String> texts) {
+    static byte[] json(JsonElement json) {
+        return new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(json).getBytes(StandardCharsets.UTF_8);
+    }
+
+    static JsonArray array(Iterable<String> texts) {
         JsonArray array = new JsonArray();
         texts.forEach(array::add);
         return array;
     }
 
-    private static byte[] text(Iterable<String> lines) {
+    static byte[] text(Iterable<String> lines) {
         return (String.join("\n", lines) + "\n").getBytes(StandardCharsets.UTF_8);
     }
 

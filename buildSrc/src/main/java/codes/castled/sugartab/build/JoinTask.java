@@ -1,0 +1,174 @@
+package codes.castled.sugartab.build;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.gradle.api.DefaultTask;
+import org.gradle.api.GradleException;
+import org.gradle.api.file.ConfigurableFileCollection;
+import org.gradle.api.file.DirectoryProperty;
+import org.gradle.api.file.RegularFileProperty;
+import org.gradle.api.provider.MapProperty;
+import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.InputDirectory;
+import org.gradle.api.tasks.InputFiles;
+import org.gradle.api.tasks.OutputFile;
+import org.gradle.api.tasks.TaskAction;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.commons.ClassRemapper;
+import org.objectweb.asm.commons.Remapper;
+
+/**
+ * Makes the finished mod for a loader, for all versions of the game at once.
+ *
+ * <p>Fabric's loader gets a mod with one small mod per version inside. All of them have the same id, so it takes the one
+ * that depends on the running version. Forge can't choose. There, each version has its own package, and SugarTabForge
+ * only touches the right one.</p>
+ */
+@org.gradle.work.DisableCachingByDefault(because = "Fast enough")
+public abstract class JoinTask extends DefaultTask {
+    private static final String DESCRIPTION = "The command completion of modern Minecraft", HOMEPAGE = "https://modrinth.com/mod/sugartab";
+    private static final String CLIENT = "codes/castled/sugartab/client/";
+
+    /** ornithe, legacy-fabric, babric or forge. */
+    @Input
+    public abstract Property<String> getLoader();
+
+    /** With the loader, like 1.0.0+forge. */
+    @Input
+    public abstract Property<String> getModVersion();
+
+    /** Mojang's name of each version, and all names that loaders have for it. */
+    @Input
+    public abstract MapProperty<String, List<String>> getGameVersions();
+
+    /** From {@link PackTask}, each with the name of its version. */
+    @InputFiles
+    public abstract ConfigurableFileCollection getParts();
+
+    /** What is not about one version. */
+    @InputFiles
+    public abstract ConfigurableFileCollection getCommon();
+
+    /** The icon and the license, with the places where they go. */
+    @InputDirectory
+    public abstract DirectoryProperty getResources();
+
+    @OutputFile
+    public abstract RegularFileProperty getOutput();
+
+    @TaskAction
+    public void join() throws IOException {
+        Map<String, byte[]> files = new TreeMap<>(Jars.read(this.getResources().get().getAsFile().toPath(), ""));
+        for (java.io.File common : this.getCommon()) {
+            files.putAll(Jars.read(common.toPath(), ".class"));
+        }
+        Map<String, Map<String, byte[]>> parts = new TreeMap<>();
+        for (java.io.File part : this.getParts()) {
+            parts.put(part.getName().replaceAll("\\.jar$", ""), Jars.read(part.toPath(), ""));
+        }
+        if (!parts.keySet().equals(this.getGameVersions().get().keySet())) {
+            throw new GradleException("Parts for " + parts.keySet() + ", but versions " + this.getGameVersions().get().keySet());
+        }
+        if (this.getLoader().get().equals("forge")) {
+            this.forge(parts, files);
+        } else {
+            this.fabric(parts, files);
+        }
+        Jars.write(this.getOutput().get().getAsFile().toPath(), files);
+    }
+
+    private void forge(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) {
+        TreeSet<String> access = new TreeSet<>();
+        parts.forEach((version, part) -> {
+            String folder = CLIENT + "v" + version.replace('.', '_') + "/";
+            Remapper remapper = new Remapper(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public String map(String name) {
+                    return name.startsWith(CLIENT) ? folder + name.substring(CLIENT.length()) : name;
+                }
+            };
+            access.addAll(new String(part.remove(PackTask.ACCESS_FORGE), StandardCharsets.UTF_8).lines().toList());
+            part.forEach((name, bytes) -> {
+                ClassWriter writer = new ClassWriter(0);
+                new ClassReader(bytes).accept(new ClassRemapper(writer, remapper), 0);
+                files.put(folder + name.substring(CLIENT.length()), writer.toByteArray());
+            });
+            if (!files.containsKey(folder + "ForgeClient.class")) {
+                throw new GradleException("SugarTabForge has nothing to start on " + version);
+            }
+        });
+        files.put("META-INF/MANIFEST.MF", ("Manifest-Version: 1.0\r\nFMLAT: sugartab_at.cfg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+        files.put(PackTask.ACCESS_FORGE, PackTask.text(access)); // members have a number that no version gives to another one
+        JsonObject info = new JsonObject();
+        info.addProperty("modid", "sugartab");
+        info.addProperty("name", "SugarTab");
+        info.addProperty("description", DESCRIPTION);
+        info.addProperty("version", this.getModVersion().get());
+        info.addProperty("url", HOMEPAGE);
+        info.addProperty("logoFile", "/assets/sugartab/icon.png");
+        info.add("authorList", PackTask.array(List.of("castledking")));
+        JsonArray list = new JsonArray();
+        list.add(info);
+        files.put("mcmod.info", PackTask.json(list));
+    }
+
+    private void fabric(Map<String, Map<String, byte[]>> parts, Map<String, byte[]> files) throws IOException {
+        TreeSet<String> all = new TreeSet<>();
+        JsonArray jars = new JsonArray();
+        for (Map.Entry<String, Map<String, byte[]>> part : parts.entrySet()) {
+            List<String> names = this.getGameVersions().get().get(part.getKey());
+            all.addAll(names);
+            // the number of the game is only there for logs, versions with a plus are the same for the loader
+            JsonObject mod = this.mod("sugartab-client", this.getModVersion().get() + ".mc" + part.getKey().replace('_', '-'), "SugarTab for " + part.getKey(), names);
+            mod.addProperty("accessWidener", PackTask.ACCESS_FABRIC);
+            mod.add("mixins", PackTask.array(List.of(PackTask.MIXINS)));
+            JsonObject menu = new JsonObject(), custom = new JsonObject();
+            menu.addProperty("parent", "sugartab");
+            custom.add("modmenu", menu);
+            mod.add("custom", custom);
+            part.getValue().put("fabric.mod.json", PackTask.json(mod));
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            Jars.write(bytes, part.getValue());
+            String file = "META-INF/jars/sugartab-client-" + part.getKey() + ".jar";
+            files.put(file, bytes.toByteArray());
+            JsonObject jar = new JsonObject();
+            jar.addProperty("file", file);
+            jars.add(jar);
+        }
+        JsonObject mod = this.mod("sugartab", this.getModVersion().get(), "SugarTab", all);
+        mod.addProperty("icon", "assets/sugartab/icon.png");
+        mod.getAsJsonObject("depends").addProperty("fabricloader", ">=0.14.0");
+        mod.getAsJsonObject("depends").addProperty("sugartab-client", "*");
+        mod.add("jars", jars);
+        files.put("fabric.mod.json", PackTask.json(mod));
+    }
+
+    private JsonObject mod(String id, String version, String name, Iterable<String> gameVersions) {
+        JsonObject mod = new JsonObject();
+        mod.addProperty("schemaVersion", 1);
+        mod.addProperty("id", id);
+        mod.addProperty("version", version);
+        mod.addProperty("name", name);
+        mod.addProperty("description", DESCRIPTION);
+        mod.add("authors", PackTask.array(List.of("castledking")));
+        mod.addProperty("license", "GPL-3.0-only");
+        mod.addProperty("environment", "client");
+        JsonObject contact = new JsonObject();
+        contact.addProperty("homepage", HOMEPAGE);
+        mod.add("contact", contact);
+        JsonObject depends = new JsonObject();
+        depends.add("minecraft", PackTask.array(gameVersions));
+        mod.add("depends", depends);
+        return mod;
+    }
+}

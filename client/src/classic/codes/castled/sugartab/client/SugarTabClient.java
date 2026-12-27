@@ -16,18 +16,19 @@ import net.minecraft.network.packet.CustomPayloadPacket;
 /** 1.3.1 through 1.6.4 use the same packet for the request and the server's answer. */
 public final class SugarTabClient implements Game {
     private static volatile SugarTabClient instance;
-    private final Minecraft game = Minecraft.getInstance();
+    private final Minecraft game;
     private final SugarTab mod;
     private volatile ClientNetworkHandler server;
     private Object world;
 
-    private SugarTabClient(String loader) {
+    private SugarTabClient(Minecraft game, String loader) {
+        this.game = game;
         this.mod = new SugarTab(Config.load(this.game.gameDir.toPath().resolve("config/sugartab.properties")),
                 this, MinecraftVersion.GAME + " " + loader);
     }
 
-    public static void tick(String loader) {
-        if (instance == null) instance = new SugarTabClient(loader);
+    public static void tick(Minecraft game, String loader) {
+        if (instance == null) instance = new SugarTabClient(game, loader);
         instance.tick();
     }
 

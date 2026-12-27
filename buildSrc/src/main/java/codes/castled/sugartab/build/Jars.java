@@ -52,7 +52,13 @@ final class Jars {
 
     static void write(Path jar, Map<String, byte[]> files) throws IOException {
         Files.createDirectories(jar.getParent());
-        try (OutputStream out = Files.newOutputStream(jar); ZipOutputStream zip = new ZipOutputStream(out)) {
+        try (OutputStream out = Files.newOutputStream(jar)) {
+            write(out, files);
+        }
+    }
+
+    static void write(OutputStream out, Map<String, byte[]> files) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(out)) {
             if (files.containsKey("META-INF/MANIFEST.MF")) {
                 write(zip, "META-INF/MANIFEST.MF", files.get("META-INF/MANIFEST.MF")); // Forge expects it in the front
             }

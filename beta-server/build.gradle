@@ -10,7 +10,14 @@ tasks.named('compileJava') {
     options.release = 8
     options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
 }
-tasks.named('jar') {
-    archiveFileName = 'sugartab-beta-server.jar'
+def modVersion = (rootProject.file('core/src/main/java/codes/castled/sugartab/SugarTab.java').text =~ /VERSION = "(.+?)"/)[0][1]
+
+tasks.named('processResources') {
+    inputs.property('version', modVersion)
+    filesMatching('plugin.yml') { expand(version: modVersion) }
+}
+tasks.named('jar') { // next to the mods, with a name like theirs
+    destinationDirectory = rootProject.layout.buildDirectory.dir('mods')
+    archiveFileName = "sugartab-$modVersion+bukkit.jar"
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_sugartab' } }
 }

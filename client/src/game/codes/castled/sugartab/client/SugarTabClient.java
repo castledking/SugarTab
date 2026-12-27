@@ -23,20 +23,21 @@ public class SugarTabClient implements Game {
     private static final String HANDLER = "sugartab";
     private static SugarTabClient instance;
 
-    private final Minecraft minecraft = Minecraft.getInstance();
+    private final Minecraft minecraft;
     private final SugarTab mod;
     private volatile ClientPlayNetworkHandler server;
     private Object world;
 
-    protected SugarTabClient(String loader) {
+    protected SugarTabClient(Minecraft minecraft, String loader) {
+        this.minecraft = minecraft;
         this.mod = new SugarTab(Config.load(this.minecraft.gameDir.toPath().resolve("config").resolve("sugartab.properties")), this, MinecraftVersion.GAME + " " + loader);
         instance = this;
     }
 
     /** Once per tick on the main thread, also in menus. */
-    public static void tick(String loader) {
+    public static void tick(Minecraft minecraft, String loader) {
         if (instance == null) {
-            new SugarTabClient(loader);
+            new SugarTabClient(minecraft, loader);
         }
         instance.tick();
     }

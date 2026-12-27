@@ -1,9 +1,10 @@
 import codes.castled.sugartab.build.ApiTask
 import codes.castled.sugartab.build.GameTask
+import codes.castled.sugartab.build.JoinTask
 import codes.castled.sugartab.build.PackTask
 import groovy.json.JsonSlurper
 
-// One mod for every version and loader in targets.json. The names of the tasks have both, like mod_1.8.9_forge
+// One mod for every loader in targets.json. The parts for each version have tasks like part_1.8.9_forge, the mods like mod_forge
 plugins {
     id 'java-base'
 }
@@ -30,7 +31,7 @@ def lockFile = rootProject.layout.projectDirectory.file('gradle/downloads.txt')
 def addToLock = providers.gradleProperty('sugartab.lock').map { it == 'true' }.orElse(false)
 
 def mods = tasks.register('mods') {
-    description = 'Builds the mods for all versions and loaders'
+    description = 'Builds the mods for all loaders'
 }
 
 def resources = tasks.register('modResources', Sync) {
@@ -38,6 +39,25 @@ def resources = tasks.register('modResources', Sync) {
     from(rootProject.file('LICENSE')) { rename { 'LICENSE_sugartab' } }
     into layout.buildDirectory.dir('resources')
 }
+
+def joined = targets.values().collectMany { it.loaders.keySet() }.unique().collectEntries { String loader ->
+    [loader, tasks.register("mod_$loader", JoinTask) {
+        it.loader = loader
+        it.modVersion = "$modVersion+$loader"
+        common.from(configurations.core)
+        it.resources.fileProvider(resources.map { it.destinationDir })
+        output = rootProject.layout.buildDirectory.file("mods/sugartab-$modVersion+${loader}.jar")
+    }]
+}
+def describe = tasks.register('describeRelease', DescribeRelease) {
+    it.modVersion = modVersion
+    joined.keySet().each { String loader ->
+        gameVersions.put(loader, targets.findAll { it.value.loaders[loader] != null && !it.value.loaders[loader].compileOnly }.keySet().toList())
+    }
+    gameVersions.put('bukkit', ['b1.7.3']) // the companion in beta-server
+    output = rootProject.layout.buildDirectory.file('release.json')
+}
+mods.configure { dependsOn joined.values(), describe }
 
 targets.each { String version, Map target ->
     def game = tasks.register("game_$version", GameTask) {
@@ -81,10 +101,8 @@ targets.each { String version, Map target ->
             output = layout.buildDirectory.file("apis/forge-${version}.jar")
         }
         def compiled = loader != 'forge' ? fabric : compile('forge', target.layers + options.layers, files(api.flatMap { it.output }))
-        def mod = tasks.register("mod_${version}_$loader", PackTask) {
+        def part = tasks.register("part_${version}_$loader", PackTask) {
             it.loader = loader
-            it.modVersion = modVersion
-            gameVersion = target.version ?: version
             feather = target.feather
             names = options.names
             mixins = target.mixins ?: ['MinecraftMixin']
@@ -92,18 +110,51 @@ targets.each { String version, Map target ->
             it.api.from(api == null ? configurations.mixin : files(api.flatMap { it.output }))
             it.compiled = compiled.flatMap { it.destinationDirectory }
             it.core.from(configurations.core)
-            it.resources.fileProvider(resources.map { it.destinationDir })
             cache = cacheFolder
             lock = lockFile
             it.addToLock = addToLock
-            // Compile-only targets still exercise the remapper, but must stay out of CI downloads.
-            def destination = options.compileOnly ? 'compile-only' : 'mods'
-            output = rootProject.layout.buildDirectory.file("$destination/sugartab-$modVersion-$version-${loader}.jar")
+            output = layout.buildDirectory.file("parts/$loader/${version}.jar")
         }
-        mods.configure { dependsOn mod }
+        if (options.compileOnly) {
+            mods.configure { dependsOn part } // still exercises the remapper, but no mod has it
+        } else {
+            joined[loader].configure {
+                parts.from(part.flatMap { it.output })
+                gameVersions.put(version, target.versions ?: [version])
+            }
+        }
     }
 }
 
+// The classes with @Mod use nothing of the game, so there is only one for each generation of FML
+['1.7.10': 'forge-mod-1.7', '1.12.2': 'forge-mod'].each { String version, String folder ->
+    def compiled = tasks.register("compile_$folder", JavaCompile) {
+        source = fileTree("src/$folder")
+        source(fileTree('src/forge-mod') { include '**/ForgeVersions.java' })
+        classpath = files(tasks.named("api_${version}_forge", ApiTask).flatMap { it.output }, configurations.core)
+        destinationDirectory = layout.buildDirectory.dir("classes/$folder")
+        sourceCompatibility = targetCompatibility = '8'
+        options.release = 8
+        options.encoding = 'UTF-8'
+        options.compilerArgs.addAll('-proc:none', '-Xlint:-options')
+    }
+    joined.forge.configure { common.from(compiled.flatMap { it.destinationDirectory }) }
+}
+
+/** What the release has, for release/modrinth.py. Only lists versions that are in the jars. */
+abstract class DescribeRelease extends DefaultTask {
+    @Input abstract Property<String> getModVersion()
+    @Input abstract MapProperty<String, List<String>> getGameVersions()
+    @OutputFile abstract RegularFileProperty getOutput()
+
+    @TaskAction
+    void describe() {
+        def files = this.gameVersions.get().collect { loader, versions ->
+            [file: "sugartab-${this.modVersion.get()}+${loader}.jar".toString(), version: "${this.modVersion.get()}+$loader".toString(), loader: loader, game_versions: versions]
+        }
+        output.get().asFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(files)) + '\n', 'UTF-8')
+    }
+}
 
 // Used in the SugarTab handshake. A shared source layer can cover multiple game releases.
 abstract class GenerateMinecraftVersion extends DefaultTask {

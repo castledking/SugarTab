@@ -1,5 +1,5 @@
 name: SugarTabBeta
-version: '0.1.0'
+version: '${version}'
 main: codes.castled.sugartab.beta.BetaCommands
 commands:
   stsync:

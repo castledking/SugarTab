@@ -1,20 +1,17 @@
 package codes.castled.sugartab.client;
 
-import codes.castled.sugartab.SugarTab;
 import java.util.Collection;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.ClientCommandHandler;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
-@Mod(modid = "sugartab", name = "SugarTab", version = SugarTab.VERSION, clientSideOnly = true, acceptableRemoteVersions = "*", acceptedMinecraftVersions = "*")
-public final class SugarTabForge {
-    @Mod.EventHandler
-    public void start(FMLInitializationEvent event) {
-        new SugarTabClient("forge") {
+/** SugarTabForge finds it by its name. */
+public final class ForgeClient {
+    public ForgeClient() {
+        new SugarTabClient(Minecraft.getInstance(), "forge") {
             @Override
             public Collection<String> clientCommands() {
                 return ClientCommandHandler.instance.getCommands().keySet();
@@ -28,7 +25,7 @@ public final class SugarTabForge {
     @SubscribeEvent
     public void tick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            SugarTabClient.tick("forge");
+            SugarTabClient.tick(Minecraft.getInstance(), "forge");
         }
     }
 }
