@@ -61,12 +61,23 @@ class Client(Child):
         (self.folder / "options.txt").write_text("lang:en_US\nguiScale:2\nfullscreen:false\nmaxFps:60\nrenderDistance:3\nfancyGraphics:false\nao:0\nsoundCategory_master:0.0\ntutorialStep:none\npauseOnLostFocus:false\nsnooperEnabled:false\n")
         (self.folder / "mods").mkdir()
         shutil.copyfile(plan["mod"], self.folder / "mods" / "sugartab.jar")
+        for other in plan["others"]:
+            shutil.copy(other, self.folder / "mods")
         self.state_file, self.pictures = Path(f"/lab/{name}.state"), 0
         values = {"auth_player_name": NAME, "version_name": plan["version"], "game_directory": self.folder, "assets_root": self.folder / "assets", "assets_index_name": plan["assets"], "auth_uuid": "0" * 32,
                   "auth_access_token": "0", "user_properties": "{}", "user_type": "legacy", "version_type": "release", "auth_session": "0", "game_assets": self.folder / "assets"}
         arguments = [re.sub(r"\$\{(\w+)\}", lambda found: str(values[found[1]]), part) for part in plan["arguments"].split()]
-        super().__init__(name, ["/java8/bin/java", "-Xmx1200M", f"-Djava.library.path={plan['natives']}", f"-Dsugartab.debug={self.state_file}", *plan["jvm"], "-cp", os.pathsep.join(plan["classpath"]), plan["main"],
-                                *arguments, "--width", "854", "--height", "480", *(["--server", "127.0.0.1", "--port", str(port)] if port else [])], self.folder,
+        connect = ["--width", "854", "--height", "480", *(["--server", "127.0.0.1", "--port", str(port)] if port else [])]
+        jvm = ["-Djava.util.Arrays.useLegacyMergeSort=true", *plan["jvm"]]  # Beta can crash without it when it sorts chunks. Launchers set it too
+        if plan.get("old"):  # knows only the folder of the default launcher
+            connect = ["127.0.0.1", str(port)] if port else []
+            home = Path(f"/lab/{name}-home")
+            home.mkdir()
+            (home / ".minecraft").symlink_to(self.folder)
+            (self.folder / "lib").symlink_to("/lab/lib")
+            jvm.append(f"-Duser.home={home}")
+        super().__init__(name, ["/java/bin/java", "-Xmx1200M", f"-Djava.library.path={plan['natives']}", f"-Dsugartab.debug={self.state_file}", *jvm, "-cp", os.pathsep.join(plan["classpath"]), plan["main"],
+                                *arguments, *connect], self.folder,
                          {"DISPLAY": ":9", "LIBGL_ALWAYS_SOFTWARE": "1", "ALSOFT_DRIVERS": "null", "LP_NUM_THREADS": "4"})
 
     def state(self):
@@ -134,7 +145,13 @@ class Client(Child):
             self.keys("Escape")
             self.expect("Escape closes the list or the chat", lambda s: s["chat"] != "open" or s["open"] != before["open"])
         self.keys(key)
-        self.expect("The chat is open", lambda s: s["chat"] == "open")
+        try:
+            self.expect("The chat is open", lambda s: s["chat"] == "open", 3)
+        except Wrong:  # before 1.3 the game pauses when the window wasn't focused in time
+            if not self.focus():
+                raise
+            self.keys("Escape", key)
+            self.expect("The chat is open", lambda s: s["chat"] == "open")
         if text:
             self.type(text)
 
@@ -418,6 +435,7 @@ def inside(plan):
         children.append(client)
         client.expect("The game started with the mod", lambda s: "level" in s, 120)
         result["reached"] = "booted"
+        client.focus()  # without it, versions before 1.3 pause as soon as they are in the world
         print(f"{time.monotonic() - begun:4.0f} s started", flush=True)
         if not plan["server"]:
             client.picture("booted")
@@ -477,7 +495,8 @@ def main():
     parser.add_argument("version", choices=parts.TARGETS)
     parser.add_argument("loader", choices=sorted({loader for target in parts.TARGETS.values() for loader in target["loaders"]}))
     parser.add_argument("--server", default="vanilla", help="vanilla, a pre-1.3 server jar, or a directory with a Sugarcane server.jar, cache and Via plugins")
-    parser.add_argument("--launcher", default=f"fabric-loader:{parts.LOADER}", help="another release for the Fabric-based loaders, or quilt-loader:<release> for Ornithe")
+    parser.add_argument("--launcher", help="fabric-loader:<release> or quilt-loader:<release>, instead of the usual one")
+    parser.add_argument("--java", type=lambda p: Path(p).resolve(), help="a folder with another Java for the client")
     parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
     parser.add_argument("--companion", type=Path, help="SugarTabBeta plugin jar for the native Beta test")
@@ -492,7 +511,7 @@ def main():
     (server / "server.properties").write_text("online-mode=false\nserver-ip=127.0.0.1\nlevel-type=FLAT\nspawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\nview-distance=3\nspawn-protection=0\ngenerate-structures=false\nmax-tick-time=-1\n")
     if args.version == "1.0":  # this server crashes without them
         settings = server / "server.properties"
-        settings.write_text(settings.read_text().replace("generate-structures=false\n", ""))
+        settings.write_text(settings.read_text().replace("generate-structures=false\n", "level-seed=1\n"))  # and in some worlds
     if args.boot_only:
         backend = None
     elif args.server == "fixture":
@@ -544,12 +563,12 @@ def main():
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
         backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=bool(args.permissions))
-    plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *args.launcher.split(":")), mod=str(mod)), server=backend)
+    plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *(args.launcher or parts.LAUNCHER[args.loader == "quilt"]).split(":")), mod=str(mod), others=parts.other_mods(args.version, args.loader, args.java)), server=backend)
     text = json.dumps(plan, indent=1).replace(str(args.out), "/lab")
     (args.out / "plan.json").write_text(text)
     box = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv", "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib", "/lib64", "--symlink", "usr/bin", "/bin",
            "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--setenv", "PATH", "/usr/bin", "--setenv", "LANG", "C.UTF-8", "--setenv", "HOME", "/lab", "--ro-bind", "/etc/hosts", "/etc/hosts",
-           "--ro-bind-try", "/etc/java25-openjdk", "/etc/java25-openjdk", "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
+           "--ro-bind-try", "/etc/java25-openjdk", "/etc/java25-openjdk", "--ro-bind", "/etc/fonts", "/etc/fonts", "--ro-bind", "/etc/ImageMagick-7", "/etc/ImageMagick-7", "--hostname", "localhost", "--ro-bind", parts.java8(), "/java8", "--ro-bind", args.java or parts.java8(), "/java", "--ro-bind", parts.CACHE, parts.CACHE, "--ro-bind", mod, mod,
            "--ro-bind", HERE / "play.py", "/play.py", "--bind", args.out, "/lab", "--chdir", "/lab"]
     sys.exit(subprocess.run([*map(str, box), "/usr/bin/python3", "-Bu", "/play.py", "--inside"]).returncode)
 
