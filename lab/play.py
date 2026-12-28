@@ -655,15 +655,18 @@ folia-supported: true
 commands:
   labwarp:
     description: Visit a test warp
+    usage: /<command> <name> [player]
     aliases: [labgo]
   labprivate:
     description: Never displayed
+  labmasked:
+    description: Removed from the Paper command tree
 """)
     subprocess.run(["jar", "--create", "--file", server / "plugins/SugarTabProbe.jar", "-C", classes, "."], check=True)
 
 
-def enhanced(client, server, steps, permissions=False):
-    client.expect("Sugarcane sent a command tree", lambda s: s["tree"] == "true", 20)
+def enhanced(client, server, steps, permissions=False, plugin=False):
+    client.expect("The server sent a command tree", lambda s: s["tree"] == "true", 20)
     client.chat("/labpr")
     client.expect("Plugin-hidden command stays hidden", lambda s: s["server"] == "true" and not s["list"])
     client.chat("/labprivate ")
@@ -673,8 +676,17 @@ def enhanced(client, server, steps, permissions=False):
     client.picture("description")
     client.chat("/labgo h")
     client.expect("Plugin arguments on the player region", lambda s: s["list"] == ["harbor", "hill"])
+    if plugin:
+        client.expect("Companion usage hint", lambda s: any("<name> [<player>]" in line for line in s["help"]))
+        server.say("stsync")
+        server.wait(r"SugarTab: 1 of 1 players use it", 10)
+        steps.append("companion status and usage hint")
     client.picture("warps")
     steps.append("command hiding, description, Bukkit alias and region-owned provider")
+    if plugin:
+        client.chat("/labmasked ")
+        client.expect("Hidden in the Paper tree", lambda s: s["server"] == "true" and not s["list"] and s["errorAt"] == "1")
+        steps.append("Paper command tree filter")
     client.chat("/gamem")
     client.expect("No gamemode before op", lambda s: s["server"] == "true" and not s["list"])
     if permissions:
@@ -706,10 +718,12 @@ def enhanced(client, server, steps, permissions=False):
     client.chat("/give Tester sto")
     client.expect("Item", lambda s: any(x.split(":")[-1] == "stone" for x in s["list"]))
     client.picture("item")
-    client.chat("/give Tester stone 0")
-    client.expect("Number error", lambda s: int(s["errorAt"]) == 19 and s["error"])
-    client.picture("error")
-    steps.append("item and authoritative error")
+    steps.append("item")
+    if not plugin:
+        client.chat("/give Tester stone 0")
+        client.expect("Number error", lambda s: int(s["errorAt"]) == 19 and s["error"])
+        client.picture("error")
+        steps.append("authoritative error")
     client.chat("/gamem")
     client.expect("Operator command", lambda s: "gamemode" in s["list"] and s["server"] == "true")
     server.say("deop " + NAME)
@@ -793,7 +807,7 @@ def inside(plan):
             if not plan["server"].get("permissions"):
                 settings(client, steps)
         elif plan["server"].get("enhanced"):
-            enhanced(client, server, steps, plan["server"].get("permissions"))
+            enhanced(client, server, steps, plan["server"].get("permissions"), plan["server"].get("modern_companion"))
         else:
             server.say("op " + NAME)
             time.sleep(1)
@@ -834,7 +848,7 @@ def main():
     parser.add_argument("--java", type=lambda p: Path(p).resolve(), help="a folder with another Java for the client")
     parser.add_argument("--boot-only", action="store_true", help="check only that the client starts with the mod, without a server or gameplay assertions")
     parser.add_argument("--permissions", nargs="?", const=True, help="exercise /lp grants on a server with LuckPerms installed. With --companion: a plugins folder with SugarPerms and its downloaded libraries")
-    parser.add_argument("--companion", type=Path, help="jar of the companion plugin, for --bukkit or a Beta server")
+    parser.add_argument("--companion", type=Path, help="jar of the companion plugin, for --bukkit, a Beta server or a Paper server directory with Via")
     parser.add_argument("--bukkit", type=lambda p: Path(p).resolve(), help="CraftBukkit, Spigot or Paper for this version instead of the vanilla server: a jar, or a folder with paper.jar and its cache")
     parser.add_argument("--plugins", type=lambda p: Path(p).resolve(), help="a folder with more plugins for --bukkit")
     parser.add_argument("--menu", action="store_true", help="with Mod Menu, where it exists for an old version")
@@ -945,7 +959,9 @@ def main():
         with (server / "server.properties").open("a") as settings:
             settings.write("white-list=false\nenforce-secure-profile=false\nlevel-type=minecraft:flat\nsimulation-distance=3\ngenerator-settings={\"biome\":\"minecraft:plains\",\"layers\":[{\"height\":1,\"block\":\"minecraft:bedrock\"}]}\n")
         install_probe(base, args.out, server)
-        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, permissions=bool(args.permissions))
+        if args.companion:
+            shutil.copyfile(args.companion, server / "plugins/SugarTab.jar")
+        backend = dict(java=[os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk") + "/bin/java", "-Dterminal.jline=false", "-Dterminal.ansi=false"], jar="server.jar", enhanced=True, modern_companion=bool(args.companion), permissions=bool(args.permissions))
     if args.menu and args.loader == "babric" and not args.java:
         args.java = parts.java(17)  # its Mod Menu needs it
     plan = dict(client=dict(parts.client(args.version, args.loader, args.out, *(args.launcher or parts.LAUNCHER[args.loader == "quilt"]).split(":")), mod=str(mod), loader=args.loader, menu=args.menu, others=parts.other_mods(args.version, args.loader, args.java, args.alone, args.menu),

@@ -6,7 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * One jar for Beta 1.7.3 to 1.12.2. Up to 1.2.5 a server can't answer to Tab, so the names of commands go through the chat.
+ * One jar for Beta 1.7.3 to 26.4.1. Up to 1.2.5 a server can't answer to Tab, so the names of commands go through the chat.
  * Later ones speak the SugarTab protocol. Nothing here may need a class that Beta doesn't have, or this won't load there.
  */
 public final class SugarTabPlugin extends JavaPlugin {
@@ -15,8 +15,8 @@ public final class SugarTabPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        if (Old.exists("org.bukkit.block.data.BlockData")) {
-            getServer().getLogger().warning("[SugarTab] Minecraft completes commands itself since 1.13, so this plugin is not needed here.");
+        if (Old.exists("io.papermc.paper.sugarcane.sugartab.SugarTab")) {
+            getServer().getLogger().info("[SugarTab] This server already speaks the SugarTab protocol. Using its built-in support.");
             getServer().getPluginManager().disablePlugin(this);
         } else if (Old.exists("org.bukkit.command.TabCompleter")) {
             this.tab = new TabServer(this);

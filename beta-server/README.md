@@ -2,16 +2,25 @@
 
 [Installation and first check](https://github.com/castledking/SugarTab/wiki/Server-Plugin) · [Early servers and command permissions](https://github.com/castledking/SugarTab/wiki/Early-Servers) · [Troubleshooting](https://github.com/castledking/SugarTab/wiki/Troubleshooting)
 
-SugarTab 1.1.0 is an optional plugin for CraftBukkit, Spigot and Paper servers from Beta 1.7.3 to 1.12.2. It adds command names to the earliest servers and usage hints to later ones. Players without SugarTab can join as usual.
+SugarTab 1.2.0 is an optional plugin for CraftBukkit, Spigot and Paper servers from Beta 1.7.3 to 26.4.1. It adds command names to the earliest servers and usage hints to later ones. Players without SugarTab can join as usual.
 
-Put [`sugartab-1.1.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder and restart with Java 8 or newer. Players install [SugarTab 1.0.1](../README.md) for their loader. Modern Fabric clients need [Fabric API](https://modrinth.com/mod/fabric-api) and [ViaFabricPlus](https://modrinth.com/mod/viafabricplus). NeoForge clients need [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus).
+Put [`sugartab-1.2.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder and restart with Java 8 or newer. Players install [SugarTab 1.0.1](../README.md) for their loader. For new clients joining pre-1.13 servers, Fabric clients need [Fabric API](https://modrinth.com/mod/fabric-api) and [ViaFabricPlus](https://modrinth.com/mod/viafabricplus). NeoForge clients need [ViaNeoForgePlus](https://modrinth.com/mod/vianeoforgeplus).
 
 | Server | What players get | Setup |
 | --- | --- | --- |
+| [1.13–26.4.1](#113-to-2641) | Older clients get the commands the server sends to each player | Use a translator that passes `sugartab:v1` |
 | [1.3.2–1.12.2](#132-to-1122) | Descriptions, usage hints and live updates | Automatic |
 | [Beta 1.7.3–1.2.5](#beta-173-to-125) | Command names with `/stsync` | Review commands without registered permissions |
 
-Check the [tested server versions](../docs/compatibility.md#the-companion-plugin) before installing. Early CraftBukkit 1.3.1 only completes Minecraft commands, so use 1.3.2 for those players. On 1.13 and newer the plugin disables itself because Minecraft sends a command list.
+Check the [tested server versions](../docs/compatibility.md#the-companion-plugin) before installing. Early CraftBukkit 1.3.1 only completes Minecraft commands, so use 1.3.2 for those players.
+
+## 1.13 to 26.4.1
+
+For example, to play on Paper 26.4.1 from 1.12.2, install ViaVersion and ViaBackwards on the server alongside the companion. Add ViaRewind for a 1.8.9 client. Leave **Enhanced** enabled on the older client. If you use a proxy, it must forward `sugartab:v1`. The companion does not translate game versions itself.
+
+The plugin waits for the mod to connect. It reads the player's filtered command list, adds Bukkit descriptions and usage hints when available, and asks the server for arguments as the player types. Operators can run `/stsync` to check the connection. Modern clients retain the game's built-in menu. On [Sugarcane](https://github.com/castledking/Sugarcane) builds with native SugarTab support, use that integration on its own.
+
+Upgrading from 1.1.0 only requires replacing the old jar and restarting the server.
 
 ## 1.3.2 to 1.12.2
 
@@ -48,8 +57,8 @@ Only use `*` for public commands. The plugin also checks the command's registere
 
 ### Upgrading from 1.0.x
 
-Remove the old SugarTabBeta jar before installing 1.1.0. The first start copies `plugins/SugarTabBeta/commands.txt` to the new folder. If you gave `/stsync` a permission through SugarPerms, it now starts with `sugartab.` instead of `sugartabbeta.`.
+Remove the old SugarTabBeta jar before installing 1.2.0. The first start copies `plugins/SugarTabBeta/commands.txt` to the new folder. If you gave `/stsync` a permission through SugarPerms, it now starts with `sugartab.` instead of `sugartabbeta.`.
 
 ## Build
 
-`./gradlew :beta-server:build` with JDK 25 writes the jar to `build/mods`. It compiles against the Paper 1.12.2 API and uses reflection to support older servers. The version is in `build.gradle`, and it is released separately from the mods.
+`./gradlew :beta-server:build` with JDK 25 writes the jar to `build/mods`. It compiles against the Paper 1.15.2 API. The server supplies Bukkit and, on 1.13 and newer, Brigadier. The version is in `build.gradle`, and it is released separately from the mods.

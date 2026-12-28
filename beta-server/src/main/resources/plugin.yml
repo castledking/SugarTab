@@ -1,5 +1,6 @@
 name: SugarTab
 version: '${version}'
+api-version: '1.13'
 main: codes.castled.sugartab.bukkit.SugarTabPlugin
 description: Gives players with the SugarTab mod the commands of this server
 website: https://modrinth.com/mod/sugartab

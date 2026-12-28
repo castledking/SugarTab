@@ -121,7 +121,7 @@ On Fabric and NeoForge 26.1.2, Minecraft's own menu completed `/claim k` to `/cl
 
 ### The companion plugin
 
-[Companion 1.1.0](../beta-server) runs as a Bukkit plugin on Java 8. The tests use real clients and disposable servers with a small plugin that registers public and permission-restricted commands.
+[Companion 1.2.0](../beta-server) is a Java 8 plugin. It retains the earlier server versions and adds Bukkit, Spigot and Paper from 1.13 through 26.4.1. The version list below records tests across companion releases. It lists the specific versions exercised, including samples from the new range.
 
 | Server | Versions tested | What the tests check |
 | --- | --- | --- |
@@ -129,8 +129,10 @@ On Fabric and NeoForge 26.1.2, Minecraft's own menu completed `/claim k` to `/cl
 | CraftBukkit | 1.3.2, 1.4.2, 1.4.5–1.4.7, 1.5.1, 1.5.2, 1.6.2, 1.6.4, 1.7.2, 1.7.5, 1.7.9, 1.7.10 | A description and usage, completing and submitting an alias, hidden arguments, player names and permission changes in an open menu. |
 | Spigot | 1.8.8 | The same checks with a 1.8.9 Forge client. |
 | Paper and PaperSpigot | 1.7.10, 1.8.8, 1.9.4, 1.10.2, 1.11.2, 1.12.2 | The same checks plus asynchronous results and cancellation on Paper 1.12.2. |
+| Paper, protocol tests | 1.13, 1.13.1, 1.13.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.4, 1.21.11, 26.1.2 | Native commands before negotiation, SugarTab handshake and tree, hidden arguments, `/gamemode cr`, operator grant and removal. |
+| Paper with Via | 26.4.1 build 93 | Real 1.12.2 Ornithe and 1.8.9 Forge clients with SugarTab 1.0.1. Checked both Bukkit and Paper command filters, plugin descriptions, usage, aliases, item and player suggestions, command execution and live permission changes. |
 
-The companion targets Java 8. The server itself can require a newer runtime. The Poseidon 2 test used Java 25. Both Poseidon 2 and UberBukkit used a local test profile in the offline lab.
+For 1.2.0 the regression runs also covered Beta 1.7.3 on Poseidon, CraftBukkit 1.3.2 and Paper 1.12.2. The server itself can require a newer runtime. The Poseidon 2 test used Java 25. Both Poseidon 2 and UberBukkit used a local test profile in the offline lab.
 
 CraftBukkit 1.3.1 R2.0 lacks the plugin Tab API. The companion disables itself there and native completion still works. A 1.3.1 client can join CraftBukkit 1.3.2 for the additional suggestions.
 
@@ -147,20 +149,21 @@ All three Via plugins were installed together. The lab checks completion indepen
 
 ## Running the lab
 
-The lab uses Linux, Java 8 in `.cache/java8`, Risugami's ModLoader in `.cache/modloader` for Forge before 1.2.5, JDK 25 on PATH, Java 17 and 21 in `/usr/lib/jvm` for new clients, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
+The lab uses Linux, Java 8 in `.cache/java8`, Risugami's ModLoader in `.cache/modloader` for Forge before 1.2.5, JDK 25 on PATH, Java 17 and 21 in `/usr/lib/jvm` for new clients, bubblewrap, Xvfb, xdotool, ImageMagick and software OpenGL. It starts offline servers inside a network namespace with only loopback. Give each run a new output folder. Set EULA to an existing accepted eula.txt. The modern Paper or Sugarcane folder needs server.jar, the matching cache and libraries from a prepared Paperclip server, and the Via jars under plugins. The lab compiles its Bukkit probe against those libraries.
 
 ```sh
 python3 -B lab/play.py "$EULA" lab/run/vanilla 1.8.9 forge
 python3 -B lab/play.py "$EULA" lab/run/legacy 1.7.10 legacy-fabric
 python3 -B lab/play.py "$EULA" lab/run/enhanced 1.12.2 ornithe --server "$SUGARCANE"
+python3 -B lab/play.py "$EULA" lab/run/paper-via 1.12.2 ornithe --server "$PAPER_2641_DIR" --companion build/mods/sugartab-1.2.0+bukkit.jar
 python3 -B lab/play.py "$EULA" lab/run/beta b1.0 ornithe
 python3 -B lab/play.py "$EULA" lab/run/java7 1.6.4 forge --java "$JAVA7"
 python3 -B lab/play.py "$EULA" lab/run/old-loader 1.8.9 ornithe --launcher fabric-loader:0.17.3
 python3 -B lab/play.py "$EULA" lab/run/new 26.4.1 fabric --server 1.12.2
 python3 -B lab/play.py "$EULA" lab/run/menu 1.8.9 ornithe --menu --boot-only
-python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --bukkit "$POSEIDON" --companion build/mods/sugartab-1.1.0+bukkit.jar
-python3 -B lab/play.py "$EULA" lab/run/cb 1.3.2 ornithe --bukkit "$CRAFTBUKKIT_JAR" --companion build/mods/sugartab-1.1.0+bukkit.jar
-python3 -B lab/play.py "$EULA" lab/run/paper 1.21.11 fabric --server 1.12.2 --bukkit "$PAPER_1122_DIR" --companion build/mods/sugartab-1.1.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/companion b1.7.3 ornithe --bukkit "$POSEIDON" --companion build/mods/sugartab-1.2.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/cb 1.3.2 ornithe --bukkit "$CRAFTBUKKIT_JAR" --companion build/mods/sugartab-1.2.0+bukkit.jar
+python3 -B lab/play.py "$EULA" lab/run/paper 1.21.11 fabric --server 1.12.2 --bukkit "$PAPER_1122_DIR" --companion build/mods/sugartab-1.2.0+bukkit.jar
 ```
 
 The result.json file records the last stage reached and each completed step. The output folder also contains client and server logs and screenshots. CI only compiles, checks mappings and runs unit tests.
@@ -170,7 +173,7 @@ On Babric with SugarPerms and RetroCommands 0.8.4, type `/stsync 2` to request l
 The [Bukkit companion](../beta-server) answers both. The Babric and Ornithe clients followed a live denial and its removal on Project Poseidon 1.1.12 with SugarPerms. Protocol tests on Poseidon V2, UberBukkit and CraftBukkit b1092 covered the same updates, aliases, a second player who must not get them, and the end of updates after a world change. To repeat the client test, pass a plugins folder that has SugarPerms and its downloaded libraries, including H2:
 
 ```sh
-python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.1.0+bukkit.jar --permissions "$PLUGINS"
+python3 -B lab/play.py "$EULA" lab/run/live b1.7.3 babric --server "$POSEIDON" --companion build/mods/sugartab-1.2.0+bukkit.jar --permissions "$PLUGINS"
 ```
 
 Add `--permissions` to the enhanced lab command when the template contains SugarPerms or LuckPerms and its downloaded libraries. This checks that a live grant and denial of `minecraft.command.gamemode` update the open list for a non-operator. The 1.12.2 Ornithe client passed this check on Sugarcane 26.4.1 through ViaVersion and ViaBackwards.

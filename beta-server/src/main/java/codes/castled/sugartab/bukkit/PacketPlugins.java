@@ -25,7 +25,8 @@ final class PacketPlugins {
                 for (String whitelist : new String[] {"getSendingWhitelist", "getReceivingWhitelist"}) {
                     Object packets = call(listener, type, whitelist);
                     for (Object packet : (Collection<?>) packets.getClass().getMethod("getTypes").invoke(packets)) {
-                        if (String.valueOf(packet).contains("TAB_COMPLETE")) return ((Plugin) call(listener, type, "getPlugin")).getName();
+                        String name = String.valueOf(packet);
+                        if (name.contains("TAB_COMPLETE") || name.contains("DECLARE_COMMANDS")) return ((Plugin) call(listener, type, "getPlugin")).getName();
                     }
                 }
             }

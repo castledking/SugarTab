@@ -22,10 +22,11 @@ Download it from [Modrinth](https://modrinth.com/mod/sugartab/versions) or [GitH
 
 The last two are for joining servers before 1.13 with a new client. The game has its own list on newer servers, and SugarTab stays out of the way there.
 
-**Server owners** can add the optional [companion plugin](beta-server) on [tested Bukkit, Spigot and Paper servers](docs/compatibility.md#the-companion-plugin) from Beta 1.7.3 to 1.12.2. Put [`sugartab-1.1.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder. Players install only their loader's mod.
+**Server owners** can add the optional [companion plugin](beta-server) on [supported Bukkit, Spigot and Paper servers](docs/compatibility.md#the-companion-plugin) from Beta 1.7.3 to 26.4.1. Put [`sugartab-1.2.0+bukkit.jar`](https://modrinth.com/mod/sugartab/versions?l=bukkit) in the server's `plugins` folder. Players install only their loader's mod.
 
 | Server | Where the suggestions come from |
 | --- | --- |
+| 1.13–26.4.1 | Older clients joining through Via can use the companion for command names, usage hints and live permission updates. Modern clients use Minecraft’s menu. |
 | 1.3.1–1.12.2 | The server's Tab answers. From 1.3.2 the companion adds descriptions, usage hints and updates when permissions change. |
 | Beta 1.8–1.2.5 | Commands you typed and names from the player list. With the companion, type `/stsync 1` to import command names or `/stsync 2` to follow changes for a minute. |
 | Beta 1.0–1.7.3 | Commands you typed and nearby players. The companion also supports `/stsync` on Beta 1.7.3. |

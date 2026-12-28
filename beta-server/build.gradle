@@ -4,6 +4,10 @@ plugins {
 
 repositories {
     maven {
+        url = 'https://libraries.minecraft.net/'
+        content { includeModule 'com.mojang', 'brigadier' }
+    }
+    maven {
         url = 'https://repo.papermc.io/repository/maven-public/'
         content { includeGroupAndSubgroups 'com.destroystokyo.paper'; includeGroupAndSubgroups 'net.md-5' }
     }
@@ -12,8 +16,9 @@ repositories {
 
 dependencies {
     // Paper's profile API references Mojang authlib, which the companion never uses.
-    def paperApi = 'com.destroystokyo.paper:paper-api:1.12.2-R0.1-SNAPSHOT'
+    def paperApi = 'com.destroystokyo.paper:paper-api:1.15.2-R0.1-SNAPSHOT'
     compileOnly(paperApi) { exclude group: 'com.mojang', module: 'authlib' }
+    compileOnly 'com.mojang:brigadier:1.0.18'
     compileOnly project(':core')
     testImplementation project(':core')
     testImplementation(paperApi) { exclude group: 'com.mojang', module: 'authlib' }
@@ -32,7 +37,7 @@ test {
 }
 
 // It has releases of its own, players don't need a new mod when only the plugin changes
-def pluginVersion = '1.1.0'
+def pluginVersion = '1.2.0'
 
 tasks.named('processResources') {
     inputs.property('version', pluginVersion)

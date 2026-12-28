@@ -1,5 +1,6 @@
 package lab;
 
+import com.destroystokyo.paper.event.brigadier.AsyncPlayerSendCommandsEvent;
 import com.destroystokyo.paper.event.server.AsyncTabCompleteEvent;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -21,6 +22,11 @@ public final class Commands extends JavaPlugin implements Listener {
     @EventHandler
     public void commands(PlayerCommandSendEvent event) {
         event.getCommands().removeIf(name -> name.endsWith("labprivate"));
+    }
+
+    @EventHandler
+    public void tree(AsyncPlayerSendCommandsEvent<?> event) {
+        event.getCommandNode().getChildren().removeIf(node -> node.getName().endsWith("labmasked"));
     }
 
     @EventHandler

@@ -120,6 +120,29 @@ class TreeTest {
     }
 
     @Test
+    void modernPlayersSeeOnlyNamesInBothFilteredLists() {
+        List<String> bukkit = Arrays.asList("warp", "help", "/warp", "warphome", "a b", "", "lab:warp");
+        List<String> visible = TabServer.labels(bukkit, name -> !name.equals("warphome"));
+        assertEquals(Arrays.asList("help", "lab:warp", "warp"), visible);
+        assertEquals(Collections.singletonList("/warp"), ModernCommands.matching(visible, "Wa"));
+        assertEquals(Collections.singletonList("/lab:warp"), ModernCommands.matching(visible, "lab:"));
+        assertTrue(TabServer.listed(visible, "HELP"));
+        assertFalse(TabServer.listed(visible, "warphome"));
+        assertTrue(TabServer.labels(bukkit, name -> false).isEmpty());
+        assertTrue(TabServer.labels(bukkit).contains("warphome"));
+    }
+
+    @Test
+    void unlistedArgumentsHaveNoCompletionsAndMarkTheFirstLetter() {
+        this.receive(new Out().number(1).number(1).number(10).number(256).bytes());
+        this.session.request("/unlisted ");
+        this.receive(TabServer.unknown(1));
+        assertEquals("[] 0 0", text(0));
+        assertEquals(1, this.answers.get(0).errorAt);
+        assertEquals("Unknown command", this.answers.get(0).error);
+    }
+
+    @Test
     void answers() {
         this.receive(new Out().number(1).number(1).number(10).number(256).bytes());
         this.session.request("/wa");

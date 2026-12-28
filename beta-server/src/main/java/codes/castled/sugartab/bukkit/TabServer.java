@@ -4,22 +4,24 @@ import codes.castled.sugartab.protocol.In;
 import codes.castled.sugartab.protocol.Out;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 
 /**
- * 1.3.2 to 1.12.2: the SugarTab protocol, docs/protocol.md. What a player may see is exactly what this server answers to
- * Tab, so permissions, spigot.yml and plugins that listen for Tab all count. This only adds what the old answer has no
- * place for.
+ * SugarTab protocol for 1.3.2 and up. Before 1.13 the server answers Tab on "/". Newer servers send each player's
+ * command list themselves, but older clients behind a translator still need the names over the SugarTab channel.
  */
 final class TabServer implements PluginMessageListener, Runnable {
     private static final String CHANNEL = "sugartab:v1";
@@ -30,6 +32,7 @@ final class TabServer implements PluginMessageListener, Runnable {
 
     private final SugarTabPlugin plugin;
     private final Completer completer;
+    private final ModernCommands modern;
     private final Map<Player, Peer> peers = new ConcurrentHashMap<Player, Peer>();
     private final Map<List<String>, CommandTreeData> trees = new LinkedHashMap<List<String>, CommandTreeData>(16, .75f, true) {
         @Override
@@ -44,7 +47,8 @@ final class TabServer implements PluginMessageListener, Runnable {
 
     TabServer(SugarTabPlugin plugin) {
         this.plugin = plugin;
-        this.completer = Completer.of(plugin);
+        this.modern = Old.exists("org.bukkit.event.player.PlayerCommandSendEvent") ? new ModernCommands(plugin, this) : null;
+        this.completer = Completer.of(plugin, this.modern != null ? this.modern : new LegacyCommands(plugin.getServer()));
         this.usages = new Usages(plugin.getServer());
     }
 
@@ -136,6 +140,7 @@ final class TabServer implements PluginMessageListener, Runnable {
             peer.hello = false;
             peer.greeted = now;
             peer.labels = null;
+            peer.paperFilter = null;
             if (commands == null) commands = Old.allCommands(this.plugin.getServer());
             peer.visible = visible(peer.player, commands);
             this.greet(peer);
@@ -148,6 +153,10 @@ final class TabServer implements PluginMessageListener, Runnable {
             if (visible != peer.visible) {
                 peer.visible = visible;
                 final int revision = ++peer.revision;
+                if (this.modern != null) {
+                    this.modern.refresh(peer.player);
+                    return;
+                }
                 this.completer.complete(peer.player, "/", new Completer.Answer() {
                     @Override
                     public void completed(List<String> words) {
@@ -187,26 +196,62 @@ final class TabServer implements PluginMessageListener, Runnable {
     private void greet(final Peer peer) {
         if (this.blockedBy == null) this.blockedBy = PacketPlugins.changesTab(this.plugin.getServer());
         if (this.blockedBy != null) return; // it hides something that only the old answer leaves out
-        final long known = peer.known;
         final int revision = ++peer.revision;
+        if (this.modern != null) {
+            this.modern.refresh(peer.player);
+            return;
+        }
         this.completer.complete(peer.player, "/", new Completer.Answer() {
             @Override
             public void completed(List<String> words) {
-                List<String> labels = labels(words);
-                if (labels.isEmpty() || !current(peer, revision)) return; // spigot.yml says not to list them, and then there is nothing to add
-                peer.labels = labels;
-                send(peer.player, new Out().number(WELCOME).number(VERSION).number(PER_SECOND).number(LONGEST_TEXT).bytes());
-                sendTree(peer, known);
+                if (current(peer, revision)) update(peer, labels(words));
             }
         });
     }
 
-    private static List<String> labels(List<String> words) {
-        List<String> labels = new ArrayList<String>();
+    boolean listening(Player player) {
+        Peer peer = this.peers.get(player);
+        return peer != null && peer.greeted != 0 && !peer.hello && this.blockedBy == null;
+    }
+
+    void paperFilter(Player player, Predicate<String> filter) {
+        Peer peer = this.peers.get(player);
+        if (peer != null) peer.paperFilter = filter;
+    }
+
+    void commandsSent(Player player, Collection<String> commands) {
+        Peer peer = this.peers.get(player);
+        if (peer == null || !listening(player)) return;
+        Predicate<String> filter = peer.paperFilter;
+        peer.paperFilter = null;
+        update(peer, labels(commands, filter));
+    }
+
+    List<String> commandsFor(Player player) {
+        Peer peer = this.peers.get(player);
+        return peer == null || peer.hello || this.blockedBy != null ? null : peer.labels;
+    }
+
+    private void update(Peer peer, List<String> labels) {
+        boolean first = peer.labels == null;
+        if (first ? labels.isEmpty() : labels.equals(peer.labels)) return;
+        peer.revision++;
+        peer.labels = labels;
+        if (first) send(peer.player, new Out().number(WELCOME).number(VERSION).number(PER_SECOND).number(LONGEST_TEXT).bytes());
+        sendTree(peer, first ? peer.known : 0);
+    }
+
+    static List<String> labels(Collection<String> words) {
+        return labels(words, null);
+    }
+
+    static List<String> labels(Collection<String> words, Predicate<String> filter) {
+        LinkedHashSet<String> unique = new LinkedHashSet<>();
         for (String word : words) {
             String label = word.startsWith("/") ? word.substring(1) : word;
-            if (!label.isEmpty() && label.indexOf(' ') < 0 && !labels.contains(label)) labels.add(label);
+            if (!label.isEmpty() && label.indexOf(' ') < 0 && (filter == null || filter.test(label))) unique.add(label);
         }
+        List<String> labels = new ArrayList<>(unique);
         Collections.sort(labels, String.CASE_INSENSITIVE_ORDER);
         return labels;
     }
@@ -214,11 +259,11 @@ final class TabServer implements PluginMessageListener, Runnable {
     private void sendTree(Peer peer, long known) {
         CommandTreeData tree = this.trees.get(peer.labels);
         if (tree == null) {
-            Map<String, Command> commands = Old.allCommands(this.plugin.getServer());
+            Map<String, Command> commands = this.modern == null ? Old.allCommands(this.plugin.getServer()) : null;
             CommandTreeData.Builder builder = new CommandTreeData.Builder();
             for (String label : peer.labels) {
-                Command command = commands.get(label);
-                if (command == null) command = commands.get(label.toLowerCase(java.util.Locale.ROOT));
+                Command command = this.modern == null ? commands.get(label) : this.modern.command(label);
+                if (command == null && commands != null) command = commands.get(label.toLowerCase(java.util.Locale.ROOT));
                 builder.add(label, command == null ? Usages.UNKNOWN : this.usages.of(command));
             }
             this.trees.put(peer.labels, tree = builder.build());
@@ -231,7 +276,7 @@ final class TabServer implements PluginMessageListener, Runnable {
         final int revision = peer.revision;
         int space = request.text.indexOf(' ');
         if (space > 0 && !listed(peer.labels, request.text.substring(1, space))) {
-            send(peer.player, encode(request.id, request.text, Collections.<String>emptyList()));
+            send(peer.player, unknown(request.id));
             return;
         }
         this.completer.complete(peer.player, request.text, new Completer.Answer() {
@@ -252,8 +297,13 @@ final class TabServer implements PluginMessageListener, Runnable {
         return visible;
     }
 
-    private static boolean listed(List<String> labels, String label) {
+    static boolean listed(List<String> labels, String label) {
         return Collections.binarySearch(labels, label, String.CASE_INSENSITIVE_ORDER) >= 0;
+    }
+
+    /** Treat commands hidden from this player exactly like an unknown name. The first character after "/" is at 1. */
+    static byte[] unknown(int id) {
+        return new Out().number(ANSWER).number(id).number(0).number(0).number(0).number(0).number(2).text("Unknown command").bytes();
     }
 
     /** The old answer means the last word. The first one comes with its slash. */
@@ -297,6 +347,7 @@ final class TabServer implements PluginMessageListener, Runnable {
         private volatile long known;
         private long greeted;
         private int visible, revision;
+        private Predicate<String> paperFilter;
         /** The commands that the client has, or null before the welcome. */
         private List<String> labels;
 
